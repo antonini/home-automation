@@ -4,7 +4,7 @@
     {
       "parameters": {
         "chatId": "60399186",
-        "text": "=ESTA NO GOOGLE - {{ $('Resolve Google Person').item.json.person.resourceName }} - {{ $('Retrieve contact detail').item.json.data.id }} - {{ $json.avatar.avatartHash }} - {{ $json.avatar.mimeType }} - {{ $('Process contact').item.json.complete_name }} - {{ $('Retrieve contact pets').item.json.data.length }} - {{ $('Generate Unique Email').item.json.unique_email }}\n\n{{ $json.avatar.base_url }}\n",
+        "text": "=ESTA NO GOOGLE - {{ $('Resolve Google Person').item.json.person.resourceName }} - {{ $('Process contact').item.json.id }} - {{ $json.avatar.avatartHash }} - {{ $json.avatar.mimeType }} - {{ $('Process contact').item.json.complete_name }} - {{ $('Retrieve contact pets').item.json.data.length }} - {{ $('Generate Unique Email').item.json.unique_email }}\n\n{{ $json.avatar.base_url }}\n",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
@@ -436,7 +436,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const contactData = $('Retrieve contact detail').item.json.data;\nvar avatar = null\n\n// No ramo \"sem avatar\" o node Retrieve contact avatar nao executa, entao referenciar\n// ele estoura. O try tambem cobre 404/timeout no download da imagem.\ntry {\n  const avatarItem = $(\"Retrieve contact avatar\").item;\n  if (avatarItem && avatarItem.json && avatarItem.json.statusCode == 200\n      && avatarItem.binary && avatarItem.binary.avatar && avatarItem.binary.avatar.mimeType) {\n    avatar = {\n      mimeType: avatarItem.binary.avatar.mimeType,\n      avatartHash: $json.imageMd5,\n      base64Content : $json.avatar\n    }\n  }\n} catch (e) {\n  avatar = null;\n}\n\nconst activitiesData = $('Retrieve contact activities').item.json.data || [];\nconst pets = $('Retrieve contact pets').item.json.data || [];\n\nconst mergedContact = {\n...contactData,\nactivities: activitiesData,\npets: pets,\navatar: avatar\n};\n\nreturn { json: mergedContact };\n"
+        "jsCode": "// A listagem do Monica ja devolve o contato completo (contactFields, notes,\n// addresses, tags, information.*), entao nao ha chamada de detalhe por contato.\nconst contactData = $('Process contact').item.json;\nvar avatar = null\n\n// No ramo \"sem avatar\" o node Retrieve contact avatar nao executa, entao referenciar\n// ele estoura. O try tambem cobre 404/timeout no download da imagem.\ntry {\n  const avatarItem = $(\"Retrieve contact avatar\").item;\n  if (avatarItem && avatarItem.json && avatarItem.json.statusCode == 200\n      && avatarItem.binary && avatarItem.binary.avatar && avatarItem.binary.avatar.mimeType) {\n    avatar = {\n      mimeType: avatarItem.binary.avatar.mimeType,\n      avatartHash: $json.imageMd5,\n      base64Content : $json.avatar\n    }\n  }\n} catch (e) {\n  avatar = null;\n}\n\n// Quando statistics.number_of_activities e 0 o node nem executa.\nlet activitiesData = [];\ntry {\n  activitiesData = $('Retrieve contact activities').item.json.data || [];\n} catch (e) {\n  activitiesData = [];\n}\nconst pets = $('Retrieve contact pets').item.json.data || [];\n\nconst mergedContact = {\n...contactData,\nactivities: activitiesData,\npets: pets,\navatar: avatar\n};\n\nreturn { json: mergedContact };\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -459,7 +459,7 @@
           "conditions": [
             {
               "id": "333fc5d1-0ad6-440f-8553-6974c17a72ac",
-              "leftValue": "={{ $('Retrieve contact detail').item.json.data.information.avatar.url }}",
+              "leftValue": "={{ $('Process contact').item.json.information.avatar.url }}",
               "rightValue": "",
               "operator": {
                 "type": "string",
@@ -517,8 +517,9 @@
         }
       },
       "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
+      "maxTries": 5,
+      "waitBetweenTries": 10000,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -652,7 +653,7 @@
     },
     {
       "parameters": {
-        "url": "={{ $('Retrieve contact detail').item.json.data.information.avatar.url.replaceAll(\"//monica-app/\", \"//conexia-public:8080/\") }}",
+        "url": "={{ $('Process contact').item.json.information.avatar.url.replaceAll(\"//monica-app/\", \"//conexia-public:8080/\") }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
@@ -696,8 +697,9 @@
           "name": "Monica API Token"
         }
       },
-      "maxTries": 3,
-      "waitBetweenTries": 5000
+      "maxTries": 5,
+      "waitBetweenTries": 10000,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -731,7 +733,7 @@
     },
     {
       "parameters": {
-        "url": "=http://monica-app/api/contacts/{{ $json.data.id }}/activities",
+        "url": "=http://monica-app/api/contacts/{{ $('Process contact').item.json.id }}/activities",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
@@ -764,46 +766,9 @@
         }
       },
       "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "parameters": {
-        "url": "=http://monica-app/api/contacts/{{ $('Process contact').item.json.id }}?with=contactfields",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "CF-Access-Client-Id",
-              "value": "41675682ab786e9ee5548e57bad26a4b.access"
-            },
-            {
-              "name": "CF-Access-Client-Secret",
-              "value": "857394229f6ccf223da3b044fe9d40c486a3620045e5d7ddfeb8ec1ce9df977c"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.3,
-      "position": [
-        4272,
-        3776
-      ],
-      "id": "3fe33ef2-2228-470c-bc93-c978749dade9",
-      "name": "Retrieve contact detail",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "FzcygrCphQ9jhrlS",
-          "name": "Monica API Token"
-        }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
+      "maxTries": 5,
+      "waitBetweenTries": 10000,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -1054,8 +1019,8 @@
         }
       },
       "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
+      "maxTries": 5,
+      "waitBetweenTries": 10000
     },
     {
       "parameters": {
@@ -1777,6 +1742,40 @@
       ],
       "id": "c2000000-0000-4000-8000-000000000005",
       "name": "Mapa de grupos"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cond-tem-atividade",
+              "leftValue": "={{ $('Process contact').item.json.statistics.number_of_activities || 0 }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4272,
+        3776
+      ],
+      "id": "c3000000-0000-4000-8000-000000000001",
+      "name": "Tem atividades?"
     }
   ],
   "pinData": {},
@@ -1826,22 +1825,18 @@
         ]
       ]
     },
-    "Retrieve contact detail": {
-      "main": [
-        [
-          {
-            "node": "Retrieve contact activities",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Retrieve contact activities": {
       "main": [
         [
           {
             "node": "Retrieve contact pets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Process contact",
             "type": "main",
             "index": 0
           }
@@ -1878,6 +1873,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Process contact",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -1886,6 +1888,13 @@
         [
           {
             "node": "Convert image to base64",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Process contact",
             "type": "main",
             "index": 0
           }
@@ -1947,7 +1956,7 @@
       "main": [
         [
           {
-            "node": "Retrieve contact detail",
+            "node": "Tem atividades?",
             "type": "main",
             "index": 0
           }
@@ -2575,6 +2584,24 @@
         [
           {
             "node": "Process contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem atividades?": {
+      "main": [
+        [
+          {
+            "node": "Retrieve contact activities",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retrieve contact pets",
             "type": "main",
             "index": 0
           }
