@@ -1517,7 +1517,7 @@
           "conditions": [
             {
               "id": "cond-has-google-id",
-              "leftValue": "={{ $('Get Local SHA256').item.json.google_id }}",
+              "leftValue": "={{ $('Get Local SHA256').item.json.google_id || '' }}",
               "rightValue": "",
               "operator": {
                 "type": "string",
