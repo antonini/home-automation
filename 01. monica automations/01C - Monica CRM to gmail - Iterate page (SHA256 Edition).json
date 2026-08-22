@@ -1,0 +1,2247 @@
+{
+  "name": "01C - Monica CRM to gmail - Iterate page (SHA256 Edition)",
+  "nodes": [
+    {
+      "parameters": {
+        "chatId": "60399186",
+        "text": "=ESTA NO GOOGLE - {{ $('Get Google Contact by Monica ID (generated email)').item.json.results[0].person.resourceName }} - {{ $('Retrieve contact detail').item.json.data.id }} - {{ $json.avatar.avatartHash }} - {{ $json.avatar.mimeType }} - {{ $('Process contact').item.json.complete_name }} - {{ $('Retrieve contact pets').item.json.data.length }} - {{ $('Generate Unique Email').item.json.unique_email }}\n\n{{ $json.avatar.base_url }}\n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        8912,
+        4448
+      ],
+      "id": "8bb06843-2eee-47c8-a5ae-32af122822be",
+      "name": "Send a text message",
+      "webhookId": "409763bd-a0bc-42c7-869e-80368a818cef",
+      "credentials": {
+        "telegramApi": {
+          "id": "K5EpjYz6dMQslIdf",
+          "name": "Telegram Clawdbot"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return { \"a\" :  \"b\"};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7024,
+        4272
+      ],
+      "id": "86d97164-82a0-414c-b4c9-f14afd1fe9a8",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Obter dados do contato (do node \"Obter Detalhes do Contato\")\nconst contactData = $('Transform to Google Contact').item.json;\nconst googleData = $('Get Google Contact by Monica ID (generated email)').item.json.results\n\nconst toGoogleFormat = {\n  ...googleData\n}\n\nfunction retrieveContentIfExistsOrDefault(sourceVariable, sourceFields, targetVariable, targetFields, defaultValue) {\n  const debug = false\n  var outputValue = defaultValue;\n  if (debug && !targetVariable[\"debug\"]) targetVariable[\"debug\"] = []\n  if (sourceVariable && sourceFields) {\n    var returnValue = sourceVariable\n    sourceFields.forEach((field, index) => {\n      if (returnValue && returnValue[field]) {\n        returnValue = returnValue[field];\n        if (debug) targetVariable[\"debug_ret_value\"] = returnValue;\n      } else if (!returnValue[field]) {\n        returnValue = defaultValue;\n      }\n    });\n    outputValue = returnValue;\n  }\n  if (targetVariable) {\n    var tmpTargetVar = targetVariable\n    if (targetFields && targetFields.length > 0) {\n      targetFields.forEach((field, index) => {\n        if (!tmpTargetVar[field] && (index + 1 < targetFields.length)) {\n          if (debug) targetVariable[\"debug\"].push(`Created field ${field}`)\n          tmpTargetVar[field] = {}\n          tmpTargetVar = tmpTargetVar[field]\n        } else if (index + 1 == targetFields.length) {\n          tmpTargetVar[field] = outputValue\n        } else {\n          tmpTargetVar = tmpTargetVar[field]\n        }\n      });\n    }\n  }\n}\n\nfunction removeIfDefined(targetVariable, targetFields) {\n  const debug = false\n  if (debug && !targetVariable[\"debug\"]) targetVariable[\"debug\"] = []\n  if (targetVariable) {\n    var tmpTargetVar = targetVariable\n    if (targetFields && targetFields.length > 0) {\n      targetFields.forEach((field, index) => {\n        if (!tmpTargetVar[field] && (index + 1 < targetFields.length)) {\n          if (debug) targetVariable[\"debug\"].push(`Field ${field} does not exists`)\n          return null;\n        } else if (index + 1 == targetFields.length) {\n          delete tmpTargetVar[field];\n        } else {\n          tmpTargetVar = tmpTargetVar[field]\n        }\n      });\n    }\n  }\n}\n\nfunction garanteesFieldIsAnArray(targetVariable, targetFields) {\n  const debug = false\n  if (debug && !targetVariable[\"debug\"]) targetVariable[\"debug\"] = []\n  if (targetVariable) {\n    var tmpTargetVar = targetVariable\n    if (targetFields && targetFields.length > 0) {\n      targetFields.forEach((field, index) => {\n        if (!tmpTargetVar[field] && (index + 1 < targetFields.length)) {\n          if (debug) targetVariable[\"debug\"].push(`Created field ${field}`)\n          tmpTargetVar[field] = {}\n          tmpTargetVar = tmpTargetVar[field]\n        } else if (index + 1 == targetFields.length) {\n          if (!tmpTargetVar[field]) {\n            tmpTargetVar[field] = []\n          } else if (!Array.isArray(tmpTargetVar[field])) {\n            const tmpValue = tmpTargetVar[field];\n            tmpTargetVar[field] = [tmpValue]\n          }\n        } else {\n          tmpTargetVar = tmpTargetVar[field]\n        }\n      });\n    }\n  }\n}\n\nfunction removeLastFieldIfEmptyInArray(targetVariable, targetFields) {\n  const debug = true\n  if (debug && !targetVariable[\"debug\"]) targetVariable[\"debug\"] = []\n  if (targetVariable) {\n    var tmpTargetVar = targetVariable\n    if (targetFields && targetFields.length > 0) {\n      targetFields.forEach((field, index) => {\n        if (debug) targetVariable[\"debug\"].push(`Checking ${field}`)\n        if (!tmpTargetVar[field] && (index + 1 < targetFields.length)) {\n          if (debug) targetVariable[\"debug\"].push(`Not defined ${field}. returning`)\n          return null;\n        } else if (index + 1 == targetFields.length) {\n          if (debug) targetVariable[\"debug\"].push(`Last field - ${field}.`)\n          if (Object.hasOwn(tmpTargetVar,field) && tmpTargetVar[field] === null) {\n            if (debug) targetVariable[\"debug\"].push(`Deleting - ${field}.`)\n            delete tmpTargetVar[field];\n          }\n          if (tmpTargetVar[field] && tmpTargetVar[field].length == 0) {\n            delete tmpTargetVar[field];\n          }\n        } else {\n          tmpTargetVar = tmpTargetVar[field]\n        }\n      });\n    }\n  }\n}\n\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"names\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"nicknames\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"photos\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"birthdays\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"addresses\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"emailAddresses\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"phoneNumbers\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"biographies\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"urls\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"organizations\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"memberships\"])\n\nretrieveContentIfExistsOrDefault(contactData, [\"names\", \"givenName\"], toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"givenName\"], null);\nretrieveContentIfExistsOrDefault(contactData, [\"names\", \"middleName\"], toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"middleName\"], null);\nretrieveContentIfExistsOrDefault(contactData, [\"names\", \"familyName\"], toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"familyName\"], null);\nretrieveContentIfExistsOrDefault(contactData, [\"names\", \"fullName\"], toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"displayName\"], null);\nretrieveContentIfExistsOrDefault(contactData, [\"emptyValue\"], toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"displayName\"], null);\n\nretrieveContentIfExistsOrDefault(contactData, [\"work\", \"occupation\"], toGoogleFormat, [\"0\", \"person\", \"organizations\",\"0\",\"title\"], null);\nretrieveContentIfExistsOrDefault(contactData, [\"work\", \"organization\"], toGoogleFormat, [\"0\", \"person\", \"organizations\",\"0\",\"name\"], null);\n\nretrieveContentIfExistsOrDefault(contactData, [\"description\"], toGoogleFormat, [\"0\", \"person\", \"biographies\",\"0\",\"value\"], null);\n\nif (contactData.birthdate) {\n  const dateObject = new Date(contactData.birthdate);\n  const month = dateObject.getMonth() + 1;\n  const day = dateObject.getDate();\n  retrieveContentIfExistsOrDefault(contactData, [\"empty\"], toGoogleFormat, [\"0\", \"person\", \"birthdays\",\"0\",\"date\",\"day\"], day);\n  retrieveContentIfExistsOrDefault(contactData, [\"empty\"], toGoogleFormat, [\"0\", \"person\", \"birthdays\",\"0\",\"date\",\"month\"], month);\n  if (!contactData.birthdateYearUnknown) {\n    const year = dateObject.getFullYear();\n    retrieveContentIfExistsOrDefault(contactData, [\"empty\"], toGoogleFormat, [\"0\", \"person\", \"birthdays\",\"0\",\"date\",\"month\"], year);\n  }\n}\n\nretrieveContentIfExistsOrDefault(contactData, [\"names\", \"nickname\"], toGoogleFormat, [\"0\", \"person\", \"nicknames\",\"0\",\"value\"], null);\n\nif (contactData.contacts && contactData.contacts.emailAddresses && contactData.contacts.emailAddresses.length > 0) {\n  const emails = contactData.contacts.emailAddresses;\n  const targetEmails = toGoogleFormat[\"0\"][\"person\"][\"emailAddresses\"];\n  emails.forEach((mailObj) => {\n    const foundObj = targetEmails.findIndex((emailObj) => {\n      return emailObj.value === mailObj.value;\n    })\n    if (foundObj <0) {\n      targetEmails.push({\n        \"value\": mailObj.value\n      });\n    }\n  })\n}\n\nif (contactData.contacts && contactData.contacts.phoneNumbers && contactData.contacts.phoneNumbers.length > 0) {\n  const phones = contactData.contacts.phoneNumbers;\n  const targetPhones = toGoogleFormat[\"0\"][\"person\"][\"phoneNumbers\"];\n  phones.forEach((phoneObj) => {\n    const foundObj = targetPhones.findIndex((obj) => {\n      return obj.value === phoneObj.value;\n    })\n    if (foundObj <0) {\n      targetPhones.push({\n        \"value\": phoneObj.value\n      });\n    }\n  })\n}\n\nif (contactData.contacts && contactData.contacts.websites && contactData.contacts.websites.length > 0) {\n  const websites = contactData.contacts.websites;\n  const targetURLs = toGoogleFormat[\"0\"][\"person\"][\"urls\"];\n  websites.forEach((websiteObj) => {\n    const foundObj = targetURLs.findIndex((obj) => {\n      return obj.value === websiteObj.value;\n    })\n    if (foundObj <0) {\n      targetURLs.push({\n        \"value\": websiteObj.value\n      });\n    }\n  })\n}\n\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"names\", \"0\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"names\", \"0\", \"displayNameLastFirst\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"names\", \"0\", \"unstructuredName\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"nicknames\", \"0\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"photos\", \"0\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"birthdays\", \"0\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"biographies\", \"0\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"organizations\", \"0\", \"metadata\"])\n\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"names\"])\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"nicknames\"])\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"photos\"])\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"emailAddresses\"])\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"organizations\"])\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"memberships\"])\n\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"givenName\"]);\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"middleName\"]);\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"familyName\"]);\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"displayName\"]);\n\nfunction canonicalize(obj) {\n  if (obj === null || obj === undefined) return 'null';\n  \n  // Tratamento de Strings: aplica trim nos valores\n  if (typeof obj === 'string') {\n    return JSON.stringify(obj.trim());\n  }\n  \n  // Tipos primitivos (number, boolean)\n  if (typeof obj !== 'object') {\n    return JSON.stringify(obj);\n  }\n\n  // Tratamento de Arrays: recursão para cada item\n  if (Array.isArray(obj)) {\n    return '[' + obj.map(canonicalize).sort().join(',') + ']';\n  }\n\n  const ignored = ['etag', 'metadata', 'resourceName', 'displayNameLastFirst', 'unstructuredName', 'photos'];\n\n  // Normaliza as chaves com trim e ordena alfabeticamente\n  const keys = Object.keys(obj)\n    .map(k => k.trim())\n    .filter(k => !ignored.includes(k))\n    .sort();\n\n  return '{' + keys.map(k => JSON.stringify(k) + ':' + canonicalize(obj[k])).join(',') + '}';\n}\n\nconst personPayload = toGoogleFormat[\"0\"][\"person\"];\nconst avatarHash = contactData.avatar ? (contactData.avatar.avatartHash || '') : '';\nconst payloadString = canonicalize(personPayload) + `_photo:${avatarHash}`;\n\nreturn {\n  json: {\n    ...personPayload,\n    _canonical_string: payloadString\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7200,
+        4144
+      ],
+      "id": "27a66733-92dd-4102-8295-b2d8ee06704e",
+      "name": "Add Google Intel result"
+    },
+    {
+      "parameters": {
+        "value": "={{ $json._canonical_string }}",
+        "dataPropertyName": "_sha256"
+      },
+      "id": "7f2afd22-390f-419d-9192-15d00b8a9f08",
+      "name": "Generate SHA256",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [
+        7424,
+        4144
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "JlNh2YdUE2NQoCXc",
+          "mode": "list",
+          "cachedResultName": "monica_crm_to_google_contact"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "monica_profile_url",
+              "keyValue": "={{ $('Generate Unique Email').item.json.profile_url }}"
+            }
+          ]
+        }
+      },
+      "id": "7e57ab63-5c59-426c-ade5-c6c367bbe64b",
+      "name": "Get Local SHA256",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "alwaysOutputData": true,
+      "position": [
+        7648,
+        4144
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cond-sha256",
+              "leftValue": "={{ $('Generate SHA256').item.json._sha256 }}",
+              "rightValue": "={{ $json.sha256 || '' }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "72b59179-45ce-4a23-8c1c-969db3565969",
+      "name": "Check if SHA256 Changed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        7872,
+        4144
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const timeZone = 'America/Sao_Paulo';\nconst options = {\n  year: 'numeric', month: 'numeric', day: 'numeric',\n  hour: 'numeric', minute: 'numeric', second: 'numeric',\n  timeZone: timeZone, timeZoneName: 'short'\n};\n\nconst payload = JSON.parse(JSON.stringify($('Add Google Intel result').item.json));\n\n// Remover apenas variaveis auxiliares do workflow, mantendo etag e resourceName para a API do Google\ndelete payload._canonical_string;\ndelete payload._sha256;\ndelete payload.sha256;\ndelete payload.monica_profile_url;\ndelete payload.monica_email_id;\ndelete payload.google_id;\ndelete payload.id;\n\nif (!payload.biographies) {\n    payload.biographies = [{ value: \"\" }];\n} else if (!payload.biographies[0]) {\n    payload.biographies[0] = { value: \"\" };\n}\nif (!payload.biographies[0].value) payload.biographies[0].value = \"\";\npayload.biographies[0].value += `\\n\\n[CRM - Sincronizado em ${new Date().toLocaleString(\"pt-BR\",options)} com Conexia]`;\n\nreturn { json: payload };"
+      },
+      "id": "6bbd6cac-c52f-426c-b69b-d6f468b97412",
+      "name": "Add Timestamp to Description",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8128,
+        4032
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "60399186",
+        "text": "=ℹ️ *Contato não atualizado no Google*\n\nO contato *{{ $('Process contact').item.json.complete_name }}* possui dados idênticos ao banco local.\nSHA256: `{{ $('Generate SHA256').item.json._sha256 }}`\n\nAtualização ignorada.",
+        "additionalFields": {}
+      },
+      "id": "c4ad3f32-5ad1-494b-8e72-68a74a8ebb2b",
+      "name": "No Changes (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        8128,
+        4272
+      ],
+      "webhookId": "bbc4f830-aee2-462b-9cde-e07e6103db8a",
+      "credentials": {
+        "telegramApi": {
+          "id": "K5EpjYz6dMQslIdf",
+          "name": "Telegram Clawdbot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://people.googleapis.com/v1/{{ $json.resourceName }}:updateContact?updatePersonFields=names,emailAddresses,phoneNumbers,addresses,occupations,organizations,biographies,urls,nicknames,genders,birthdays,events,relations,interests,locations,memberships,sipAddresses,skills,userDefined",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleContactsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.toJsonString() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        8368,
+        4032
+      ],
+      "id": "77dcc3df-441d-4d30-aefe-7b65b1669ebb",
+      "name": "Update Google Contact",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FzcygrCphQ9jhrlS",
+          "name": "Monica API Token"
+        },
+        "googleContactsOAuth2Api": {
+          "id": "HsWykkthS1KYTcfr",
+          "name": "Google Contacts - antonini-conexia@eidoscode.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "659716c0-bfcd-445a-9b7c-222dea77d603",
+              "leftValue": "={{ $('Transform to Google Contact').item.json.avatar.avatartHash }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        8672,
+        4032
+      ],
+      "id": "590a4e1b-a9e9-4c99-8af3-0a5366136d8e",
+      "name": "Has Photo?"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://people.googleapis.com/v1/{{ $json.resourceName }}:updateContactPhoto",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleContactsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"photoBytes\": \"{{ $('Transform to Google Contact').item.json.avatar.base64Content }}\",\n  \"personFields\": \"names\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        8976,
+        4032
+      ],
+      "id": "35f95fa2-ff5f-4f52-9af8-4aaf664ca206",
+      "name": "Update Photo on Google Contact",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FzcygrCphQ9jhrlS",
+          "name": "Monica API Token"
+        },
+        "googleContactsOAuth2Api": {
+          "id": "HsWykkthS1KYTcfr",
+          "name": "Google Contacts - antonini-conexia@eidoscode.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "JlNh2YdUE2NQoCXc",
+          "mode": "list",
+          "cachedResultName": "monica_crm_to_google_contact"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "monica_profile_url",
+              "keyValue": "={{ $('Generate Unique Email').item.json.profile_url }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "monica_profile_url": "={{ $('Generate Unique Email').item.json.profile_url }}",
+            "monica_email_id": "={{ $('Generate Unique Email').item.json.unique_email }}",
+            "google_id": "={{ $('Get Google Contact by Monica ID (generated email)').item.json.results[0].person.resourceName }}",
+            "sha256": "={{ $('Generate SHA256').item.json._sha256 }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "monica_profile_url",
+              "displayName": "monica_profile_url",
+              "type": "string"
+            },
+            {
+              "id": "monica_email_id",
+              "displayName": "monica_email_id",
+              "type": "string"
+            },
+            {
+              "id": "google_id",
+              "displayName": "google_id",
+              "type": "string"
+            },
+            {
+              "id": "sha256",
+              "displayName": "sha256",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "953955bd-36f4-4131-8b28-f1cc2a3607e2",
+      "name": "Upsert Updated Contact",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        9264,
+        4032
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://people.googleapis.com/v1/people:searchContacts?query={{ $json.googleUuid }}&readMask=residences,addresses,ageRanges,biographies,birthdays,calendarUrls,clientData,coverPhotos,emailAddresses,events,externalIds,genders,imClients,interests,locales,locations,memberships,metadata,miscKeywords,names,nicknames,occupations,organizations,phoneNumbers,photos,relations,sipAddresses,skills,urls,userDefined&pageSize=10",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleContactsOAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        6272,
+        4096
+      ],
+      "id": "d7620fb5-4afd-47a0-8f61-341b176a0e77",
+      "name": "Get Google Contact by Monica ID (generated email)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FzcygrCphQ9jhrlS",
+          "name": "Monica API Token"
+        },
+        "googleContactsOAuth2Api": {
+          "id": "HsWykkthS1KYTcfr",
+          "name": "Google Contacts - antonini-conexia@eidoscode.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6be8c514-637a-4ac8-bede-1cc80233a2c4",
+              "leftValue": "={{ $json }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "afa6406b-c719-4fde-acc3-6ff37b7e2ff1",
+              "leftValue": "={{ $input.item.json }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        6688,
+        4080
+      ],
+      "id": "6eebbca1-1e5c-4db7-b2d1-7214f64a6644",
+      "name": "If",
+      "alwaysOutputData": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const timeZone = 'America/Sao_Paulo';\n\nconst options = {\n  year: 'numeric',\n  month: 'numeric',\n  day: 'numeric',\n  hour: 'numeric',\n  minute: 'numeric',\n  second: 'numeric',\n  timeZone: timeZone,\n  timeZoneName: 'short'\n};\nconst profile_url = `https://conexia.endrigoantonini.com.br/people/${$json.hash_id}`\nconst google_uuid = $('Generate Unique Email').item.json.unique_email\nconst googleContact = {\n  googleUuid: google_uuid,\nnames: {\n  givenName: $json.first_name,\n  middleName: $json.middle_name,\n  familyName: $json.last_name,\n  fullName: $json.complete_name,\n  nickname: $json.nickname,\n  uuid: $json.uuid,\n  hasId: $json.hash_id,\n},\ndescription: ``,\ncontacts: {\n  websites: [{\n  type:`Conexia`,\n  value: profile_url\n}]  \n},\n};\n\nif ($json.information.dates && $json.information.dates.birthdate && ! $json.information.dates.birthdate.is_age_based) {\n  googleContact.birthdate = $json.information.dates.birthdate.date\n  if ($json.information.dates.birthdate.is_year_unknown) {\n    googleContact.birthdateYearUnknown = $json.information.dates.birthdate.is_year_unknown\n  }\n}\n\ngoogleContact.work = {\n  occupation: $json.information.career.job,\n  organization: $json.information.career.company\n}\n\ngoogleContact.avatar = $json.avatar\ngoogleContact.avatar.baseUrl = $json.information.avatar.url\n\nif ($json.contactFields && $json.contactFields.length > 0) {\n  const emails = $json.contactFields.filter(f => \n    f.contact_field_type && f.contact_field_type.type === 'email'\n  );\n  const phones = $json.contactFields.filter(f => \n    f.contact_field_type && (f.contact_field_type.type === 'phone' || f.contact_field_type.name === 'Whatsapp' || f.contact_field_type.name === 'Pessoal' || f.contact_field_type.name === 'Corporativo')\n  );\n\n  if (emails.length > 0) {\n    googleContact.contacts.emailAddresses = emails.map(e => ({\n      value: e.content,\n      type: 'other'\n    }));\n  }\n  \n  if (phones.length > 0) {\n    googleContact.contacts.phoneNumbers = phones.map(p => ({\n      value: p.content,\n      type: p.contact_field_type.name\n    }));\n  }\n\n  $json.contactFields.filter(f => \n    f.contact_field_type && ( f.contact_field_type.name === 'LinkedIn' || f.contact_field_type.name === 'Website' )\n  ).map((t) => {\n    googleContact.contacts.websites.push({\n      type: t.contact_field_type.name,\n      value: t.content\n    })\n  })\n}\n\nif ($json.addresses && $json.addresses.length > 0) {\n  const addresses = $json.addresses.map((t) => { \n    return {\n      label: t.name,\n      street: t.street,\n      city: t.city,\n      state: t.province,\n      country: t.country.name,\n      zipCode: t.postal_code\n    }\n  });\n  googleContact.addresses = addresses\n}\n\nif ($json.tags && $json.tags.length > 0) {\n  googleContact.tags = $json.tags.map(t => t.name);\n}\n\nif ($json.description && $json.description.length > 0) {\n  const description = $json.description;\n  googleContact.description += `\\n[CRM - Descrição]: ${description}\\n`;\n}\n\nif ($json.notes && $json.notes.length > 0) {\n  const notes = $json.notes.map(t => `* ${t.body}`).join(`.\\n`)\n  googleContact.description += `\\n[CRM - Notas]: \\n${notes}\\n`;\n}\n\nif ($json.activities && $json.activities.length > 0) {\n  const activities = $json.activities.map((t) => {\n    const attendees = t.attendees.contacts.map(t => t.complete_name).join(`, `)\n    return `* ${t.summary}: ${t.description} (participantes: ${attendees}`\n  }).join(`.\\n `)\n  googleContact.description += `\\n[CRM - Atividades]: \\n${activities}\\n`;\n}\n\nif ($json.tags && $json.tags.length > 0) {\n  const tagNames = $json.tags.map(t => t.name).join(`, `);\n  googleContact.description += `\\n[CRM - Tags]: ${tagNames}\\n`;\n}\n\nif ($json.information.how_you_met && $json.information.how_you_met.general_information) {\n  const howMet = $json.information.how_you_met.general_information;\n  googleContact.description += `\\n[CRM - Como eu conheci]: ${howMet}\\n`;\n}\n\nif ($json.information && $json.information.food_preferences) {\n  const comida = $json.information.food_preferences;\n  googleContact.description += `\\n[CRM - Comida]: ${comida}\\n`;\n}\n\nif ($json.information.relationships.love && $json.information.relationships.love.contacts && $json.information.relationships.love.contacts.length > 0) {\n  const contatos = $json.information.relationships.love.contacts.map((t) => {\n    const nickname = t.contact.nickname || ''\n    return `* ${t.contact.complete_name} (${nickname}) (${t.relationship.name})`\n  }).join('\\n');\n  googleContact.description += `\\n[CRM - Contatos Conjuge]:\\n${contatos}\\n`;\n}\n\nif ($json.information.relationships.family && $json.information.relationships.family.contacts && $json.information.relationships.family.contacts.length > 0) {\n  const contatos = $json.information.relationships.family.contacts.map((t) => {\n    const nickname = t.contact.nickname || ''\n    return `* ${t.contact.complete_name} (${nickname}) (${t.relationship.name})`\n  }).join('\\n');\n  googleContact.description += `\\n[CRM - Contatos Familia]:\\n${contatos}\\n`;\n}\n\nif ($json.information.relationships.work && $json.information.relationships.work.contacts && $json.information.relationships.work.contacts.length > 0) {\n  const contatos = $json.information.relationships.work.contacts.map((t) => {\n    const nickname = t.contact.nickname || ''\n    return `* ${t.contact.complete_name} (${nickname}) (${t.relationship.name})`\n  }).join('\\n');\n  googleContact.description += `\\n[CRM - Contatos trabalho]:\\n${contatos}\\n`;\n}\n\nif ($json.information.relationships.friend && $json.information.relationships.friend.contacts && $json.information.relationships.friend.contacts.length > 0) {\n  const contatos = $json.information.relationships.friend.contacts.map((t) => {\n    const nickname = t.contact.nickname || ''\n    return `* ${t.contact.complete_name} (${nickname}) (${t.relationship.name})`\n  }).join('\\n');\n  googleContact.description += `\\n[CRM - Contatos Amigos]:\\n${contatos}\\n`;\n}\n\nif ($json.pets && $json.pets.length > 0) {\n  const pets = $json.pets.map((t) => {\n    return `* ${t.name} (${t.pet_category.name})`\n  }).join('\\n');\n  googleContact.description += `\\n[CRM - Pets]:\\n${pets}\\n`;\n}\n\nreturn googleContact"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6032,
+        4048
+      ],
+      "id": "0db8f455-d8d7-4030-b227-494c773b898e",
+      "name": "Transform to Google Contact"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const contactData = $('Retrieve contact detail').item.json.data;\nvar avatar = null\n\nif ($('Retrieve contact avatar').item.json.statusCode && $('Retrieve contact avatar').item.json.statusCode == 200 && $(\"Retrieve contact avatar\").item.binary.avatar.mimeType) {\n  \n  const mimeType = $(\"Retrieve contact avatar\").item.binary.avatar.mimeType\n  const photob64 = $(\"Retrieve contact avatar\").item.binary.avatar\n  avatar = {\n    mimeType: mimeType,\n    avatartHash: $json.imageMd5,\n    base64Content : $json.avatar\n  }\n}\n\nconst activitiesData = $('Retrieve contact activities').item.json.data || [];\nconst pets = $('Retrieve contact pets').item.json.data || [];\n\nconst mergedContact = {\n...contactData,\nactivities: activitiesData,\npets: pets,\navatar: avatar\n};\n\nreturn { json: mergedContact };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5808,
+        4016
+      ],
+      "id": "6d84611f-8dcc-4a8a-8e07-13e6da774f0d",
+      "name": "Merge Data"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "333fc5d1-0ad6-440f-8553-6974c17a72ac",
+              "leftValue": "={{ $('Retrieve contact detail').item.json.data.information.avatar.url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4880,
+        4000
+      ],
+      "id": "0b638764-743f-4aac-8287-0c13e1c7293a",
+      "name": "Has avatar?",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "=http://monica-app/api/contacts/{{ $('Process contact').item.json.id }}/pets",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "CF-Access-Client-Id",
+              "value": "41675682ab786e9ee5548e57bad26a4b.access"
+            },
+            {
+              "name": "CF-Access-Client-Secret",
+              "value": "857394229f6ccf223da3b044fe9d40c486a3620045e5d7ddfeb8ec1ce9df977c"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        4688,
+        3904
+      ],
+      "id": "a5205c56-3c2e-4242-82d9-69ead7267f99",
+      "name": "Retrieve contact pets",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FzcygrCphQ9jhrlS",
+          "name": "Monica API Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Find contact by other emails').first().json;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8800,
+        3904
+      ],
+      "id": "b2a49f14-c767-4a62-a297-3adf9eccd26f",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        9088,
+        3904
+      ],
+      "id": "6b86600c-9c4a-4bcf-9cd9-366ce386ff24",
+      "name": "Wait",
+      "webhookId": "d02faf5d-68ea-4f04-9bdf-a40658c13ef5"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst retObject = {\n  \"googleUuid\": $('Transform to Google Contact').item.json.googleUuid,\n  \"query\": [ $('Transform to Google Contact').item.json.names.fullName ]\n}\n\nreturn retObject"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        10000,
+        3904
+      ],
+      "id": "ce3b6ba6-a771-4ad3-9db5-1b0a7444d120",
+      "name": "Subtask - Prepare to find by full name1"
+    },
+    {
+      "parameters": {
+        "familyName": "={{ $('Transform to Google Contact').item.json.names.familyName }}",
+        "givenName": "={{ $('Transform to Google Contact').item.json.names.givenName }}",
+        "additionalFields": {
+          "emailsUi": {
+            "emailsValues": [
+              {
+                "type": "other",
+                "value": "={{ $json.googleUuid }}"
+              }
+            ]
+          },
+          "middleName": "={{ $('Transform to Google Contact').item.json.names.middleName }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleContacts",
+      "typeVersion": 1,
+      "position": [
+        10352,
+        3904
+      ],
+      "id": "bedfe93a-5a73-444b-8b5d-5e4a5f3a6766",
+      "name": "Create a blank contact",
+      "credentials": {
+        "googleContactsOAuth2Api": {
+          "id": "HsWykkthS1KYTcfr",
+          "name": "Google Contacts - antonini-conexia@eidoscode.com"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        11200,
+        3904
+      ],
+      "id": "5234b835-faf6-4e27-a894-e55f3b753c61",
+      "name": "Wait2",
+      "webhookId": "2cbed4e6-f3b4-4f88-b0b6-3eb86d3945e5"
+    },
+    {
+      "parameters": {
+        "jsCode": "console.log(`Profile URL ${$input.first().json.monica_profile_url}`);\nconsole.log(`Google UUID ${$input.first().json.monica_email_id}`);\nconsole.log(`Resource ${$input.first().json.google_id}`);\nconsole.log(`ETAG ${$input.first().json.etag}`);\n\nconst retValue = {\n  json: {}\n};\nretValue.json.profileURL = $input.first().json.monica_profile_url;\nretValue.json.googleUuid = $input.first().json.monica_email_id;\nretValue.json.resourceName = $input.first().json.google_id;\nretValue.json.etag = $input.first().json.etag;\n\nreturn retValue;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        10800,
+        3904
+      ],
+      "id": "8669e64b-81fa-429b-8c7e-3d42773b7f4e",
+      "name": "Code in JavaScript7"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "JlNh2YdUE2NQoCXc",
+          "mode": "list",
+          "cachedResultName": "monica_crm_to_google_contact",
+          "cachedResultUrl": "/projects/hvUYGKEzilPNE8Pz/datatables/JlNh2YdUE2NQoCXc"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "monica_profile_url",
+              "keyValue": "={{ $('Generate Unique Email').item.json.profile_url }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "monica_profile_url": "={{ $('Generate Unique Email').item.json.profile_url }}",
+            "monica_email_id": "={{ $('Generate Unique Email').item.json.unique_email }}",
+            "google_id": "={{ $json.resourceName }}",
+            "etag": "={{ $json.etag }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "monica_profile_url",
+              "displayName": "monica_profile_url",
+              "type": "string"
+            },
+            {
+              "id": "monica_email_id",
+              "displayName": "monica_email_id",
+              "type": "string"
+            },
+            {
+              "id": "google_id",
+              "displayName": "google_id",
+              "type": "string"
+            },
+            {
+              "id": "etag",
+              "displayName": "etag",
+              "type": "string"
+            },
+            {
+              "id": "sha256",
+              "displayName": "sha256",
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        10560,
+        3904
+      ],
+      "id": "b64dcf32-041e-4529-b1c5-f4e0033157eb",
+      "name": "Upsert row(s)"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Retrieve contact detail').item.json.data.information.avatar.url.replaceAll(\"//monica-app/\", \"//conexia-public:8080/\") }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "CF-Access-Client-Id",
+              "value": "41675682ab786e9ee5548e57bad26a4b.access"
+            },
+            {
+              "name": "CF-Access-Client-Secret",
+              "value": "857394229f6ccf223da3b044fe9d40c486a3620045e5d7ddfeb8ec1ce9df977c"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "file",
+              "outputPropertyName": "avatar"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        5136,
+        3856
+      ],
+      "id": "1ce1ea61-fe47-42e8-9ad2-4b04ea8b7f6d",
+      "name": "Retrieve contact avatar",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": false,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FzcygrCphQ9jhrlS",
+          "name": "Monica API Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "avatar",
+        "destinationKey": "avatar",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        5360,
+        3856
+      ],
+      "id": "4cd0943a-555a-47e0-9f07-73a0745b6b41",
+      "name": "Convert image to base64"
+    },
+    {
+      "parameters": {
+        "value": "={{ $json.avatar }}",
+        "dataPropertyName": "imageMd5"
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [
+        5568,
+        3856
+      ],
+      "id": "a0c7c9f4-2df8-4e53-8f72-2c2376533c4f",
+      "name": "Avatar hash"
+    },
+    {
+      "parameters": {
+        "url": "=http://monica-app/api/contacts/{{ $json.data.id }}/activities",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "CF-Access-Client-Id",
+              "value": "41675682ab786e9ee5548e57bad26a4b.access"
+            },
+            {
+              "name": "CF-Access-Client-Secret",
+              "value": "857394229f6ccf223da3b044fe9d40c486a3620045e5d7ddfeb8ec1ce9df977c"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        4512,
+        3840
+      ],
+      "id": "fb06ab5e-6057-4940-92de-81140d2cab81",
+      "name": "Retrieve contact activities",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FzcygrCphQ9jhrlS",
+          "name": "Monica API Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=http://monica-app/api/contacts/{{ $('Process contact').item.json.id }}?with=contactfields",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "CF-Access-Client-Id",
+              "value": "41675682ab786e9ee5548e57bad26a4b.access"
+            },
+            {
+              "name": "CF-Access-Client-Secret",
+              "value": "857394229f6ccf223da3b044fe9d40c486a3620045e5d7ddfeb8ec1ce9df977c"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        4272,
+        3776
+      ],
+      "id": "3fe33ef2-2228-470c-bc93-c978749dade9",
+      "name": "Retrieve contact detail",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FzcygrCphQ9jhrlS",
+          "name": "Monica API Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dbb5519a-d59f-44e7-bb03-cf5d6109ad64",
+              "name": "profile_url",
+              "value": "={{ $json.profileUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "41bc2f97-2bcf-4fad-8611-dc5c51d13782",
+              "name": "unique_email",
+              "value": "={{ $json.internalUuid }}@internal.endrigoantonini.com.br",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4048,
+        3728
+      ],
+      "id": "18c45906-2544-4607-8f9d-851a60b2cab1",
+      "name": "Generate Unique Email"
+    },
+    {
+      "parameters": {
+        "jsCode": "var emailAddresses = []\nconst googleContact = $('Transform to Google Contact')\nif (googleContact && \n    googleContact.item && \n    googleContact.item.json && \n    googleContact.item.json.contacts && \n    googleContact.item.json.contacts.emailAddresses) {\n  emailAddresses = $('Transform to Google Contact').item.json.contacts.emailAddresses.map((email) => {\n    return email.value;\n  })\n}\nconst retObject = {\n  \"profileURL\" : $('Generate Internal UUID').first().json.profileUrl,\n  \"googleUuid\": $('Transform to Google Contact').item.json.googleUuid,\n  \"query\": emailAddresses\n}\n\nreturn retObject"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7152,
+        3680
+      ],
+      "id": "3cd978c0-1fa7-413d-a82b-8c501520bf67",
+      "name": "Prepare to Subtask by e-mail",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "53b86bc7-4ffc-4f35-8ba0-f35481930122",
+              "leftValue": "={{ $json }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "95d1e82c-75ff-4250-ab9c-a7adbaa57792",
+              "leftValue": "={{ $json.resourceName }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "f861ab0b-f101-4eae-b493-e7e3cb2e9001",
+              "leftValue": "={{ $json.resourceName }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "3f11ad5c-9b0b-4826-8c81-06ce08c2bf9c",
+              "leftValue": "={{ $json.etag }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        9504,
+        3680
+      ],
+      "id": "362fae48-eb78-4584-bd47-a8d46772cd8e",
+      "name": "Found by full name?"
+    },
+    {
+      "parameters": {
+        "value": "={{ $json.profileUrl }}",
+        "dataPropertyName": "internalUuid"
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [
+        3840,
+        3664
+      ],
+      "id": "ac806dbd-7961-4617-a4de-5b267e33c29b",
+      "name": "Generate Internal UUID"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Find contact by full Name').first().json;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        9856,
+        3664
+      ],
+      "id": "9fc54367-c291-448d-9cd8-ea7fdf61cee1",
+      "name": "Code in JavaScript6"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        10240,
+        3664
+      ],
+      "id": "34d492cd-8f6c-41b6-aa2b-1759a51da0f2",
+      "name": "Wait1",
+      "webhookId": "8873148f-3429-477f-9638-082c949310ee"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"profileUrl\": `https://conexia.endrigoantonini.com.br/people/{{ $json.hash_id }}`\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3632,
+        3584
+      ],
+      "id": "100a7a48-839d-4647-8594-17a2c160a900",
+      "name": "Create Profile URL"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst retObject = {\n    \"profileURL\" : $('Generate Internal UUID').first().json.profileUrl,\n  \"googleUuid\": $('Transform to Google Contact').item.json.googleUuid,\n  \"query\": [ $('Transform to Google Contact').item.json.names.fullName ]\n}\n\nreturn retObject"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8816,
+        3584
+      ],
+      "id": "ed709348-954c-49a0-b69f-ec6a56674ab5",
+      "name": "Subtask - Prepare to find by full name"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lHarrOij5LLg52WSycFI6",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/lHarrOij5LLg52WSycFI6",
+          "cachedResultName": "01B - Monica CRM to gmail - Find Contact By other field"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        9104,
+        3584
+      ],
+      "id": "58d5a074-e0f0-40f4-94f6-c31a02281d87",
+      "name": "Find contact by full Name"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9642f20c-c30b-4084-92f9-f616043ccbe8",
+              "name": "currentPage",
+              "value": "={{ $json.currentPage }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2288,
+        3520
+      ],
+      "id": "8f4b3e44-7849-4c4e-9b97-83bec7618f5e",
+      "name": "Pagination"
+    },
+    {
+      "parameters": {
+        "url": "=http://monica-app/api/contacts?page={{ $json.currentPage }}&aaaaaquery=teste10",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "CF-Access-Client-Id",
+              "value": "41675682ab786e9ee5548e57bad26a4b.access"
+            },
+            {
+              "name": "CF-Access-Client-Secret",
+              "value": "857394229f6ccf223da3b044fe9d40c486a3620045e5d7ddfeb8ec1ce9df977c"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2880,
+        3520
+      ],
+      "id": "d0fc24a3-741f-4c3b-ae60-1401490599f7",
+      "name": "Get contacts paginated",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FzcygrCphQ9jhrlS",
+          "name": "Monica API Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3440,
+        3520
+      ],
+      "id": "9db9bfee-01f8-48c4-860c-e80473d9f7f9",
+      "name": "Process contact",
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.item.json;\nconst contacts = response.data || [];\nconst meta = response.meta || {};\nconst links = response.links || {};\n\nreturn contacts.map(contact => ({\n  json: {\n    ...contact,\n    _pagination: {\n      currentPage: meta.current_page,\n      lastPage: meta.last_page,\n      hasNextPage: links.next !== null\n    }\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3168,
+        3520
+      ],
+      "id": "2d3b4b85-c613-4106-a369-594747e63560",
+      "name": "Extract data1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9c66d5a6-bdb7-4572-a532-d0bb8c5175aa",
+              "leftValue": "={{ $json.query }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        7440,
+        3472
+      ],
+      "id": "1e2fd521-5708-48e6-ad6b-f4826714ea4e",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lHarrOij5LLg52WSycFI6",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/lHarrOij5LLg52WSycFI6",
+          "cachedResultName": "01B - Monica CRM to gmail - Find Contact By other field"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        7824,
+        3280
+      ],
+      "id": "8d19fe48-8569-4d8c-b26b-f3449177b2f5",
+      "name": "Find contact by other emails"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "53b86bc7-4ffc-4f35-8ba0-f35481930122",
+              "leftValue": "={{ $json }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "95d1e82c-75ff-4250-ab9c-a7adbaa57792",
+              "leftValue": "={{ $json.resourceName }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "86005aac-df07-44e6-844e-c56007e85d83",
+              "leftValue": "={{ $json.etag }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "f861ab0b-f101-4eae-b493-e7e3cb2e9001",
+              "leftValue": "={{ $json.resourceName }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "3f11ad5c-9b0b-4826-8c81-06ce08c2bf9c",
+              "leftValue": "={{ $json.etag }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        8176,
+        3280
+      ],
+      "id": "f8ade75c-62a3-4583-b88b-17ae300770fb",
+      "name": "Found by alternative email?"
+    },
+    {
+      "parameters": {
+        "chatId": "-1003944076673",
+        "text": "=Terminou",
+        "additionalFields": {
+          "appendAttribution": false,
+          "message_thread_id": 3
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6016,
+        2848
+      ],
+      "id": "8be814d2-d3eb-4fb2-abeb-f98e84603c35",
+      "name": "Send a text message4",
+      "webhookId": "ad0cd930-5def-4dc1-bfe8-9c2939d8a7ff",
+      "credentials": {
+        "telegramApi": {
+          "id": "K5EpjYz6dMQslIdf",
+          "name": "Telegram Clawdbot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "console.log(\"Executou\")\nreturn {}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5616,
+        2784
+      ],
+      "id": "7af12caf-6495-4a26-a603-38f548932908",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "jsCode": "var hasNextPage = $('Extract data1').last().json._pagination.hasNextPage\n\nif (hasNextPage) {\n  $('Pagination').last().json.currentPage += 1\n}\nconsole.log(\"Executou\")\nreturn { json:\n  {\n    \"hasNextPage\" : hasNextPage,\n    \"nextPage\": $('Pagination').last().json.currentPage\n  }\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4736,
+        2768
+      ],
+      "id": "bfd410ff-78e8-4a84-956e-38b5b37638e4",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "chatId": "60399186",
+        "text": "=HAHAHAHAHA {{ $json.toJsonString() }} --- {{ $('Pagination').last().json.currentPage }} --- {{ $('Extract data1').last().json._pagination.hasNextPage }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5408,
+        2768
+      ],
+      "id": "15419e14-1a76-4df0-98cc-6e92e3f23332",
+      "name": "Send a text message5",
+      "webhookId": "1e1643a8-b7df-48bc-8bcb-7df1e862862f",
+      "credentials": {
+        "telegramApi": {
+          "id": "K5EpjYz6dMQslIdf",
+          "name": "Telegram Clawdbot"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "02a7f75a-42a9-4f2c-8f55-16f7f4b11d6d",
+              "leftValue": "={{ $json.hasNextPage }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "0be4f89c-873f-4594-bf45-c8a6f210c587",
+              "leftValue": "={{ $json.hasNextPage }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4944,
+        2768
+      ],
+      "id": "3a634274-9694-4689-aeb5-21ec06cbebde",
+      "name": "If5"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9642f20c-c30b-4084-92f9-f616043ccbe8",
+              "name": "currentPage",
+              "value": "={{ $json.nextPage }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5360,
+        2512
+      ],
+      "id": "633e5d1f-7d15-4bfc-a481-ace7686d3b93",
+      "name": "Assign next page"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "currentPage",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "id": "f2f104be-0028-4416-a7e2-2e423f5fd48b",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        2000,
+        3520
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "-1003944076673",
+        "text": "=Start Page {{ $json.currentPage }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "message_thread_id": 3
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2672,
+        3296
+      ],
+      "id": "1a16ae2a-a4f8-4689-90b1-da5d1dcc2996",
+      "name": "Send a text message6",
+      "webhookId": "1e1643a8-b7df-48bc-8bcb-7df1e862862f",
+      "credentials": {
+        "telegramApi": {
+          "id": "K5EpjYz6dMQslIdf",
+          "name": "Telegram Clawdbot"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.last().json"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5632,
+        2512
+      ],
+      "id": "633a27af-711c-4a8a-bb89-79790f9cde79",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lQs7QfUhctiE1Deu",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/lQs7QfUhctiE1Deu",
+          "cachedResultName": "01C - Monica CRM to gmail - Iterate page"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "currentPage": "={{ $json.currentPage }}"
+          },
+          "matchingColumns": [
+            "currentPage"
+          ],
+          "schema": [
+            {
+              "id": "currentPage",
+              "displayName": "currentPage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        6288,
+        2640
+      ],
+      "name": "Call 01C - Monica CRM to gmail - Iterate page1",
+      "id": "61515bcd-9ee9-42e6-9cab-edfa505d754a"
+    },
+    {
+      "parameters": {
+        "chatId": "-1003944076673",
+        "text": "=Vai pra proxima pagina {{ $json.currentPage }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "message_thread_id": 3
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6032,
+        2320
+      ],
+      "id": "8998ad85-ee99-46b3-aa2e-805dc369fa55",
+      "name": "Send a text message7",
+      "webhookId": "ad0cd930-5def-4dc1-bfe8-9c2939d8a7ff",
+      "credentials": {
+        "telegramApi": {
+          "id": "K5EpjYz6dMQslIdf",
+          "name": "Telegram Clawdbot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  json: {\n    currentPage: \"1\"\n  }\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        3344
+      ],
+      "id": "34f3289e-248c-4080-adc6-f3c13b24f7df",
+      "name": "Code in JavaScript5"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        1712,
+        3344
+      ],
+      "id": "2afc45ba-9428-4dc9-8eb6-3080f8308555",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lQs7QfUhctiE1Deu",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/lQs7QfUhctiE1Deu",
+          "cachedResultName": "01C - Monica CRM to gmail - Iterate page"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        6032,
+        2576
+      ],
+      "id": "3fb3dc82-908f-4fa4-b302-0fa9672dcf83",
+      "name": "Call '01C - Monica CRM to gmail - Iterate page'"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Pagination": {
+      "main": [
+        [
+          {
+            "node": "Send a text message6",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get contacts paginated",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get contacts paginated": {
+      "main": [
+        [
+          {
+            "node": "Extract data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process contact": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Profile URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve contact detail": {
+      "main": [
+        [
+          {
+            "node": "Retrieve contact activities",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve contact activities": {
+      "main": [
+        [
+          {
+            "node": "Retrieve contact pets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Data": {
+      "main": [
+        [
+          {
+            "node": "Transform to Google Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transform to Google Contact": {
+      "main": [
+        [
+          {
+            "node": "Get Google Contact by Monica ID (generated email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve contact pets": {
+      "main": [
+        [
+          {
+            "node": "Has avatar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve contact avatar": {
+      "main": [
+        [
+          {
+            "node": "Convert image to base64",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has avatar?": {
+      "main": [
+        [
+          {
+            "node": "Retrieve contact avatar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert image to base64": {
+      "main": [
+        [
+          {
+            "node": "Avatar hash",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Profile URL": {
+      "main": [
+        [
+          {
+            "node": "Generate Internal UUID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Internal UUID": {
+      "main": [
+        [
+          {
+            "node": "Generate Unique Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Unique Email": {
+      "main": [
+        [
+          {
+            "node": "Retrieve contact detail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avatar hash": {
+      "main": [
+        [
+          {
+            "node": "Merge Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Google Contact by Monica ID (generated email)": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Add Google Intel result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare to Subtask by e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Google Intel result": {
+      "main": [
+        [
+          {
+            "node": "Generate SHA256",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate SHA256": {
+      "main": [
+        [
+          {
+            "node": "Get Local SHA256",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Local SHA256": {
+      "main": [
+        [
+          {
+            "node": "Check if SHA256 Changed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if SHA256 Changed": {
+      "main": [
+        [
+          {
+            "node": "Add Timestamp to Description",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Changes (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Timestamp to Description": {
+      "main": [
+        [
+          {
+            "node": "Update Google Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Changes (Telegram)": {
+      "main": [
+        [
+          {
+            "node": "Process contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Google Contact": {
+      "main": [
+        [
+          {
+            "node": "Has Photo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Photo?": {
+      "main": [
+        [
+          {
+            "node": "Update Photo on Google Contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Photo on Google Contact": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Upsert Updated Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Updated Contact": {
+      "main": [
+        [
+          {
+            "node": "Process contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract data1": {
+      "main": [
+        [
+          {
+            "node": "Process contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "If5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Send a text message4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message5": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare to Subtask by e-mail": {
+      "main": [
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find contact by other emails": {
+      "main": [
+        [
+          {
+            "node": "Found by alternative email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Found by alternative email?": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Subtask - Prepare to find by full name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get Google Contact by Monica ID (generated email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript6": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subtask - Prepare to find by full name": {
+      "main": [
+        [
+          {
+            "node": "Find contact by full Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find contact by full Name": {
+      "main": [
+        [
+          {
+            "node": "Found by full name?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Found by full name?": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Subtask - Prepare to find by full name1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Get Google Contact by Monica ID (generated email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subtask - Prepare to find by full name1": {
+      "main": [
+        [
+          {
+            "node": "Create a blank contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a blank contact": {
+      "main": [
+        [
+          {
+            "node": "Upsert row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript7": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Get Google Contact by Monica ID (generated email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert row(s)": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "Find contact by other emails",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Subtask - Prepare to find by full name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If5": {
+      "main": [
+        [
+          {
+            "node": "Assign next page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign next page": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Pagination",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a text message7",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Call '01C - Monica CRM to gmail - Iterate page'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript5": {
+      "main": [
+        [
+          {
+            "node": "Pagination",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "86eed4de-e58f-4f51-bdde-5eb39d8abbc1",
+  "meta": {
+    "instanceId": "2656761a17336298bb25a927dc5bb34a98477d89c4d2c485fdbe9be784766c41"
+  },
+  "id": "lQs7QfUhctiE1Deu",
+  "tags": []
+}
