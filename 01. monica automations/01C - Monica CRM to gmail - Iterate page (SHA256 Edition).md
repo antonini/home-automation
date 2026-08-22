@@ -131,7 +131,7 @@ ao `people.get`** — não existe espera de indexação no fluxo.
 
 ```
 names, work, description, contacts, addresses, tags,
-birthdate, birthdateYearUnknown, genderType, isStarred, avatar(URL)
+birthdate, birthdateYearUnknown, isStarred, avatar(URL)
 ```
 
 `Generate SHA256` (type **SHA256**) transforma isso no `_sha256`, comparado com
@@ -158,20 +158,24 @@ e o hash mudaria sozinho a cada execução — o gate nunca fecharia.
 | `nickname` | `nicknames[0].value` | sobrescreve |
 | `information.career.job` / `.company` | `organizations[0].title` / `.name` | sobrescreve |
 | `information.dates.birthdate` | `birthdays[0].date` | dia/mês, e ano se conhecido |
-| `gender_type` (M/F/O) | `genders[0].value` (male/female/unspecified) | só escreve se o Monica tiver valor |
 | `contactFields` tipo email | `emailAddresses[]` | **união** |
 | `contactFields` tipo telefone | `phoneNumbers[]` | **união**, com `PHONE_LABEL_MAP` |
 | `contactFields` LinkedIn/Website + profile_url | `urls[]` | **união** |
 | `addresses` | `addresses[]` | **união**, dedupe por rua+cidade+CEP |
 | `tags` | `memberships[]` (grupos) | **união** — remover tag não remove grupo |
 | `is_starred` | `contactGroups/starred` | **bidirecional** — desmarcar remove |
-| descrição, notas, atividades, pets, relacionamentos, tags, how_you_met, comida | `biographies[0].value` | campo narrativo, sobrescreve |
+| descrição, notas, atividades, como conheci, tags, comida, relacionamentos, pets | `biographies[0].value` | campo narrativo, sobrescreve, nessa ordem |
 | avatar | `updateContactPhoto` | só quando a URL mudou |
 
 **Rótulos de telefone** (`PHONE_LABEL_MAP` no `Transform`): `Whatsapp` e
 `Pessoal` → `home`; `Corporativo` → `work`; resto → `other`. São os valores
 predefinidos do Google, que o cliente localiza ("Casa", "Trabalho"). Para o
 rótulo literal, basta trocar o valor no mapa por uma string custom.
+
+**Gênero não é sincronizado.** O Monica tem `gender_type`, mas o Google não
+armazena mais esse dado — o PATCH era aceito e o campo descartado. Foi removido
+do payload e do hash para não gerar sincronização inútil. Se algum dia precisar
+do dado visível no Google, o único campo com UI é `userDefined`.
 
 **`contactGroups/myContacts` é sempre garantido no payload.** É o grupo de
 sistema; sem ele o contato some da lista principal do Google Contacts.
@@ -234,9 +238,6 @@ Base de 164 contatos, por execução completa:
 
 ## Não verificado
 
-- Se `updateContact` com `updatePersonFields=memberships` realmente aplica os
-  grupos. **Tags e favorito dependem disso.** Se não aplicar, a correção é usar
-  o endpoint dedicado `contactGroups.members.modify`.
 - Se visualizar um contato no Monica sobe o `updated_at` (irrelevante hoje,
   volta a importar se alguém tentar filtrar por data).
 
