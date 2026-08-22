@@ -164,7 +164,7 @@ e o hash mudaria sozinho a cada execução — o gate nunca fecharia.
 | `addresses` | `addresses[]` | **união**, dedupe por rua+cidade+CEP |
 | `tags` | `memberships[]` (grupos) | **união** — remover tag não remove grupo |
 | `is_starred` | `contactGroups/starred` | **bidirecional** — desmarcar remove |
-| descrição, notas, atividades, como conheci, tags, comida, relacionamentos, pets | `biographies[0].value` | campo narrativo, sobrescreve, nessa ordem |
+| descrição, notas, atividades, como conheci, comida, relacionamentos, pets, tags | `biographies[0].value` | campo narrativo, sobrescreve, nessa ordem — tags por último, já que existem como grupos |
 | avatar | `updateContactPhoto` | só quando a URL mudou |
 
 **Rótulos de telefone** (`PHONE_LABEL_MAP` no `Transform`): `Whatsapp` e
