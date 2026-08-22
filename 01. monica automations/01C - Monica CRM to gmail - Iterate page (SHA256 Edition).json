@@ -4,7 +4,7 @@
     {
       "parameters": {
         "chatId": "60399186",
-        "text": "=ESTA NO GOOGLE - {{ $('Get Google Contact by Monica ID (generated email)').item.json.results[0].person.resourceName }} - {{ $('Retrieve contact detail').item.json.data.id }} - {{ $json.avatar.avatartHash }} - {{ $json.avatar.mimeType }} - {{ $('Process contact').item.json.complete_name }} - {{ $('Retrieve contact pets').item.json.data.length }} - {{ $('Generate Unique Email').item.json.unique_email }}\n\n{{ $json.avatar.base_url }}\n",
+        "text": "=ESTA NO GOOGLE - {{ $('Resolve Google Person').item.json.person.resourceName }} - {{ $('Retrieve contact detail').item.json.data.id }} - {{ $json.avatar.avatartHash }} - {{ $json.avatar.mimeType }} - {{ $('Process contact').item.json.complete_name }} - {{ $('Retrieve contact pets').item.json.data.length }} - {{ $('Generate Unique Email').item.json.unique_email }}\n\n{{ $json.avatar.base_url }}\n",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
@@ -27,7 +27,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// Obter dados do contato (do node \"Obter Detalhes do Contato\")\nconst contactData = $('Transform to Google Contact').item.json;\nconst allResults = $('Get Google Contact by Monica ID (generated email)').item.json.results || [];\n\n// searchContacts e busca fuzzy: results[0] nao e necessariamente o nosso contato.\n// So aceita o resultado que carrega o e-mail interno, senao daria PATCH na pessoa errada.\nconst googleUuid = contactData.googleUuid;\nconst matchIdx = allResults.findIndex((r) => {\n  const person = (r || {}).person || {};\n  return Array.isArray(person.emailAddresses)\n    && person.emailAddresses.some((e) => e.value === googleUuid);\n});\nif (matchIdx < 0) {\n  throw new Error(`Nenhum resultado do Google contem o e-mail interno ${googleUuid}`);\n}\n\nconst toGoogleFormat = {\n  \"0\": allResults[matchIdx]\n}\n\nfunction retrieveContentIfExistsOrDefault(sourceVariable, sourceFields, targetVariable, targetFields, defaultValue) {\n  const debug = false\n  var outputValue = defaultValue;\n  if (debug && !targetVariable[\"debug\"]) targetVariable[\"debug\"] = []\n  if (sourceVariable && sourceFields) {\n    var returnValue = sourceVariable\n    sourceFields.forEach((field, index) => {\n      if (returnValue && returnValue[field]) {\n        returnValue = returnValue[field];\n        if (debug) targetVariable[\"debug_ret_value\"] = returnValue;\n      } else if (!returnValue[field]) {\n        returnValue = defaultValue;\n      }\n    });\n    outputValue = returnValue;\n  }\n  if (targetVariable) {\n    var tmpTargetVar = targetVariable\n    if (targetFields && targetFields.length > 0) {\n      targetFields.forEach((field, index) => {\n        if (!tmpTargetVar[field] && (index + 1 < targetFields.length)) {\n          if (debug) targetVariable[\"debug\"].push(`Created field ${field}`)\n          tmpTargetVar[field] = {}\n          tmpTargetVar = tmpTargetVar[field]\n        } else if (index + 1 == targetFields.length) {\n          tmpTargetVar[field] = outputValue\n        } else {\n          tmpTargetVar = tmpTargetVar[field]\n        }\n      });\n    }\n  }\n}\n\nfunction removeIfDefined(targetVariable, targetFields) {\n  const debug = false\n  if (debug && !targetVariable[\"debug\"]) targetVariable[\"debug\"] = []\n  if (targetVariable) {\n    var tmpTargetVar = targetVariable\n    if (targetFields && targetFields.length > 0) {\n      targetFields.forEach((field, index) => {\n        if (!tmpTargetVar[field] && (index + 1 < targetFields.length)) {\n          if (debug) targetVariable[\"debug\"].push(`Field ${field} does not exists`)\n          return null;\n        } else if (index + 1 == targetFields.length) {\n          delete tmpTargetVar[field];\n        } else {\n          tmpTargetVar = tmpTargetVar[field]\n        }\n      });\n    }\n  }\n}\n\nfunction garanteesFieldIsAnArray(targetVariable, targetFields) {\n  const debug = false\n  if (debug && !targetVariable[\"debug\"]) targetVariable[\"debug\"] = []\n  if (targetVariable) {\n    var tmpTargetVar = targetVariable\n    if (targetFields && targetFields.length > 0) {\n      targetFields.forEach((field, index) => {\n        if (!tmpTargetVar[field] && (index + 1 < targetFields.length)) {\n          if (debug) targetVariable[\"debug\"].push(`Created field ${field}`)\n          tmpTargetVar[field] = {}\n          tmpTargetVar = tmpTargetVar[field]\n        } else if (index + 1 == targetFields.length) {\n          if (!tmpTargetVar[field]) {\n            tmpTargetVar[field] = []\n          } else if (!Array.isArray(tmpTargetVar[field])) {\n            const tmpValue = tmpTargetVar[field];\n            tmpTargetVar[field] = [tmpValue]\n          }\n        } else {\n          tmpTargetVar = tmpTargetVar[field]\n        }\n      });\n    }\n  }\n}\n\nfunction removeLastFieldIfEmptyInArray(targetVariable, targetFields) {\n  const debug = true\n  if (debug && !targetVariable[\"debug\"]) targetVariable[\"debug\"] = []\n  if (targetVariable) {\n    var tmpTargetVar = targetVariable\n    if (targetFields && targetFields.length > 0) {\n      targetFields.forEach((field, index) => {\n        if (debug) targetVariable[\"debug\"].push(`Checking ${field}`)\n        if (!tmpTargetVar[field] && (index + 1 < targetFields.length)) {\n          if (debug) targetVariable[\"debug\"].push(`Not defined ${field}. returning`)\n          return null;\n        } else if (index + 1 == targetFields.length) {\n          if (debug) targetVariable[\"debug\"].push(`Last field - ${field}.`)\n          if (Object.hasOwn(tmpTargetVar,field) && tmpTargetVar[field] === null) {\n            if (debug) targetVariable[\"debug\"].push(`Deleting - ${field}.`)\n            delete tmpTargetVar[field];\n          }\n          if (tmpTargetVar[field] && tmpTargetVar[field].length == 0) {\n            delete tmpTargetVar[field];\n          }\n        } else {\n          tmpTargetVar = tmpTargetVar[field]\n        }\n      });\n    }\n  }\n}\n\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"names\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"nicknames\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"photos\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"birthdays\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"addresses\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"emailAddresses\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"phoneNumbers\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"biographies\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"urls\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"organizations\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"memberships\"])\n\nretrieveContentIfExistsOrDefault(contactData, [\"names\", \"givenName\"], toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"givenName\"], null);\nretrieveContentIfExistsOrDefault(contactData, [\"names\", \"middleName\"], toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"middleName\"], null);\nretrieveContentIfExistsOrDefault(contactData, [\"names\", \"familyName\"], toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"familyName\"], null);\nretrieveContentIfExistsOrDefault(contactData, [\"names\", \"fullName\"], toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"displayName\"], null);\nretrieveContentIfExistsOrDefault(contactData, [\"emptyValue\"], toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"displayName\"], null);\n\nretrieveContentIfExistsOrDefault(contactData, [\"work\", \"occupation\"], toGoogleFormat, [\"0\", \"person\", \"organizations\",\"0\",\"title\"], null);\nretrieveContentIfExistsOrDefault(contactData, [\"work\", \"organization\"], toGoogleFormat, [\"0\", \"person\", \"organizations\",\"0\",\"name\"], null);\n\nretrieveContentIfExistsOrDefault(contactData, [\"description\"], toGoogleFormat, [\"0\", \"person\", \"biographies\",\"0\",\"value\"], null);\n\nif (contactData.birthdate) {\n  const dateObject = new Date(contactData.birthdate);\n  const month = dateObject.getMonth() + 1;\n  const day = dateObject.getDate();\n  retrieveContentIfExistsOrDefault(contactData, [\"empty\"], toGoogleFormat, [\"0\", \"person\", \"birthdays\",\"0\",\"date\",\"day\"], day);\n  retrieveContentIfExistsOrDefault(contactData, [\"empty\"], toGoogleFormat, [\"0\", \"person\", \"birthdays\",\"0\",\"date\",\"month\"], month);\n  if (!contactData.birthdateYearUnknown) {\n    const year = dateObject.getFullYear();\n    retrieveContentIfExistsOrDefault(contactData, [\"empty\"], toGoogleFormat, [\"0\", \"person\", \"birthdays\",\"0\",\"date\",\"year\"], year);\n  }\n}\n\nretrieveContentIfExistsOrDefault(contactData, [\"names\", \"nickname\"], toGoogleFormat, [\"0\", \"person\", \"nicknames\",\"0\",\"value\"], null);\n\nif (contactData.contacts && contactData.contacts.emailAddresses && contactData.contacts.emailAddresses.length > 0) {\n  const emails = contactData.contacts.emailAddresses;\n  const targetEmails = toGoogleFormat[\"0\"][\"person\"][\"emailAddresses\"];\n  emails.forEach((mailObj) => {\n    const foundObj = targetEmails.findIndex((emailObj) => {\n      return emailObj.value === mailObj.value;\n    })\n    if (foundObj <0) {\n      targetEmails.push({\n        \"value\": mailObj.value,\n        \"type\": mailObj.type || \"other\"\n      });\n    }\n  })\n}\n\nif (contactData.contacts && contactData.contacts.phoneNumbers && contactData.contacts.phoneNumbers.length > 0) {\n  const phones = contactData.contacts.phoneNumbers;\n  const targetPhones = toGoogleFormat[\"0\"][\"person\"][\"phoneNumbers\"];\n  phones.forEach((phoneObj) => {\n    const foundObj = targetPhones.findIndex((obj) => {\n      return obj.value === phoneObj.value;\n    })\n    if (foundObj <0) {\n      targetPhones.push({\n        \"value\": phoneObj.value,\n        \"type\": phoneObj.type || \"other\"\n      });\n    }\n  })\n}\n\nif (contactData.contacts && contactData.contacts.websites && contactData.contacts.websites.length > 0) {\n  const websites = contactData.contacts.websites;\n  const targetURLs = toGoogleFormat[\"0\"][\"person\"][\"urls\"];\n  websites.forEach((websiteObj) => {\n    const foundObj = targetURLs.findIndex((obj) => {\n      return obj.value === websiteObj.value;\n    })\n    if (foundObj <0) {\n      targetURLs.push({\n        \"value\": websiteObj.value,\n        \"type\": websiteObj.type || \"other\"\n      });\n    }\n  })\n}\n\nif (contactData.addresses && contactData.addresses.length > 0) {\n  const targetAddresses = toGoogleFormat[\"0\"][\"person\"][\"addresses\"];\n  contactData.addresses.forEach((addrObj) => {\n    const mapped = {\n      \"streetAddress\": addrObj.street,\n      \"city\": addrObj.city,\n      \"region\": addrObj.state,\n      \"postalCode\": addrObj.zipCode,\n      \"country\": addrObj.country,\n      \"type\": addrObj.label || \"other\"\n    };\n    Object.keys(mapped).forEach((k) => {\n      if (mapped[k] === null || mapped[k] === undefined || mapped[k] === \"\") delete mapped[k];\n    });\n    const foundObj = targetAddresses.findIndex((obj) => {\n      return (obj.streetAddress || \"\") === (mapped.streetAddress || \"\")\n          && (obj.city || \"\") === (mapped.city || \"\")\n          && (obj.postalCode || \"\") === (mapped.postalCode || \"\");\n    })\n    if (foundObj <0) {\n      targetAddresses.push(mapped);\n    }\n  })\n}\n\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"names\", \"0\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"names\", \"0\", \"displayNameLastFirst\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"names\", \"0\", \"unstructuredName\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"nicknames\", \"0\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"photos\", \"0\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"birthdays\", \"0\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"biographies\", \"0\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"organizations\", \"0\", \"metadata\"])\n\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"names\"])\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"nicknames\"])\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"photos\"])\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"emailAddresses\"])\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"addresses\"])\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"organizations\"])\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"memberships\"])\n\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"givenName\"]);\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"middleName\"]);\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"familyName\"]);\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"displayName\"]);\n\nconst personPayload = toGoogleFormat[\"0\"][\"person\"];\n\nreturn {\n  json: {\n    ...personPayload\n  }\n};\n"
+        "jsCode": "// Obter dados do contato (do node \"Obter Detalhes do Contato\")\nconst contactData = $('Transform to Google Contact').item.json;\n// O contato ja vem resolvido e validado pelo Resolve Google Person, que normaliza\n// people.get e searchContacts no mesmo formato.\nconst toGoogleFormat = {\n  \"0\": $('Resolve Google Person').item.json\n}\n\nfunction retrieveContentIfExistsOrDefault(sourceVariable, sourceFields, targetVariable, targetFields, defaultValue) {\n  const debug = false\n  var outputValue = defaultValue;\n  if (debug && !targetVariable[\"debug\"]) targetVariable[\"debug\"] = []\n  if (sourceVariable && sourceFields) {\n    var returnValue = sourceVariable\n    sourceFields.forEach((field, index) => {\n      if (returnValue && returnValue[field]) {\n        returnValue = returnValue[field];\n        if (debug) targetVariable[\"debug_ret_value\"] = returnValue;\n      } else if (!returnValue[field]) {\n        returnValue = defaultValue;\n      }\n    });\n    outputValue = returnValue;\n  }\n  if (targetVariable) {\n    var tmpTargetVar = targetVariable\n    if (targetFields && targetFields.length > 0) {\n      targetFields.forEach((field, index) => {\n        if (!tmpTargetVar[field] && (index + 1 < targetFields.length)) {\n          if (debug) targetVariable[\"debug\"].push(`Created field ${field}`)\n          tmpTargetVar[field] = {}\n          tmpTargetVar = tmpTargetVar[field]\n        } else if (index + 1 == targetFields.length) {\n          tmpTargetVar[field] = outputValue\n        } else {\n          tmpTargetVar = tmpTargetVar[field]\n        }\n      });\n    }\n  }\n}\n\nfunction removeIfDefined(targetVariable, targetFields) {\n  const debug = false\n  if (debug && !targetVariable[\"debug\"]) targetVariable[\"debug\"] = []\n  if (targetVariable) {\n    var tmpTargetVar = targetVariable\n    if (targetFields && targetFields.length > 0) {\n      targetFields.forEach((field, index) => {\n        if (!tmpTargetVar[field] && (index + 1 < targetFields.length)) {\n          if (debug) targetVariable[\"debug\"].push(`Field ${field} does not exists`)\n          return null;\n        } else if (index + 1 == targetFields.length) {\n          delete tmpTargetVar[field];\n        } else {\n          tmpTargetVar = tmpTargetVar[field]\n        }\n      });\n    }\n  }\n}\n\nfunction garanteesFieldIsAnArray(targetVariable, targetFields) {\n  const debug = false\n  if (debug && !targetVariable[\"debug\"]) targetVariable[\"debug\"] = []\n  if (targetVariable) {\n    var tmpTargetVar = targetVariable\n    if (targetFields && targetFields.length > 0) {\n      targetFields.forEach((field, index) => {\n        if (!tmpTargetVar[field] && (index + 1 < targetFields.length)) {\n          if (debug) targetVariable[\"debug\"].push(`Created field ${field}`)\n          tmpTargetVar[field] = {}\n          tmpTargetVar = tmpTargetVar[field]\n        } else if (index + 1 == targetFields.length) {\n          if (!tmpTargetVar[field]) {\n            tmpTargetVar[field] = []\n          } else if (!Array.isArray(tmpTargetVar[field])) {\n            const tmpValue = tmpTargetVar[field];\n            tmpTargetVar[field] = [tmpValue]\n          }\n        } else {\n          tmpTargetVar = tmpTargetVar[field]\n        }\n      });\n    }\n  }\n}\n\nfunction removeLastFieldIfEmptyInArray(targetVariable, targetFields) {\n  const debug = true\n  if (debug && !targetVariable[\"debug\"]) targetVariable[\"debug\"] = []\n  if (targetVariable) {\n    var tmpTargetVar = targetVariable\n    if (targetFields && targetFields.length > 0) {\n      targetFields.forEach((field, index) => {\n        if (debug) targetVariable[\"debug\"].push(`Checking ${field}`)\n        if (!tmpTargetVar[field] && (index + 1 < targetFields.length)) {\n          if (debug) targetVariable[\"debug\"].push(`Not defined ${field}. returning`)\n          return null;\n        } else if (index + 1 == targetFields.length) {\n          if (debug) targetVariable[\"debug\"].push(`Last field - ${field}.`)\n          if (Object.hasOwn(tmpTargetVar,field) && tmpTargetVar[field] === null) {\n            if (debug) targetVariable[\"debug\"].push(`Deleting - ${field}.`)\n            delete tmpTargetVar[field];\n          }\n          if (tmpTargetVar[field] && tmpTargetVar[field].length == 0) {\n            delete tmpTargetVar[field];\n          }\n        } else {\n          tmpTargetVar = tmpTargetVar[field]\n        }\n      });\n    }\n  }\n}\n\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"names\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"nicknames\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"photos\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"birthdays\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"addresses\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"emailAddresses\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"phoneNumbers\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"biographies\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"urls\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"organizations\"])\ngaranteesFieldIsAnArray(toGoogleFormat, [\"0\", \"person\", \"memberships\"])\n\nretrieveContentIfExistsOrDefault(contactData, [\"names\", \"givenName\"], toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"givenName\"], null);\nretrieveContentIfExistsOrDefault(contactData, [\"names\", \"middleName\"], toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"middleName\"], null);\nretrieveContentIfExistsOrDefault(contactData, [\"names\", \"familyName\"], toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"familyName\"], null);\nretrieveContentIfExistsOrDefault(contactData, [\"names\", \"fullName\"], toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"displayName\"], null);\nretrieveContentIfExistsOrDefault(contactData, [\"emptyValue\"], toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"displayName\"], null);\n\nretrieveContentIfExistsOrDefault(contactData, [\"work\", \"occupation\"], toGoogleFormat, [\"0\", \"person\", \"organizations\",\"0\",\"title\"], null);\nretrieveContentIfExistsOrDefault(contactData, [\"work\", \"organization\"], toGoogleFormat, [\"0\", \"person\", \"organizations\",\"0\",\"name\"], null);\n\nretrieveContentIfExistsOrDefault(contactData, [\"description\"], toGoogleFormat, [\"0\", \"person\", \"biographies\",\"0\",\"value\"], null);\n\nif (contactData.birthdate) {\n  const dateObject = new Date(contactData.birthdate);\n  const month = dateObject.getMonth() + 1;\n  const day = dateObject.getDate();\n  retrieveContentIfExistsOrDefault(contactData, [\"empty\"], toGoogleFormat, [\"0\", \"person\", \"birthdays\",\"0\",\"date\",\"day\"], day);\n  retrieveContentIfExistsOrDefault(contactData, [\"empty\"], toGoogleFormat, [\"0\", \"person\", \"birthdays\",\"0\",\"date\",\"month\"], month);\n  if (!contactData.birthdateYearUnknown) {\n    const year = dateObject.getFullYear();\n    retrieveContentIfExistsOrDefault(contactData, [\"empty\"], toGoogleFormat, [\"0\", \"person\", \"birthdays\",\"0\",\"date\",\"year\"], year);\n  }\n}\n\nretrieveContentIfExistsOrDefault(contactData, [\"names\", \"nickname\"], toGoogleFormat, [\"0\", \"person\", \"nicknames\",\"0\",\"value\"], null);\n\nif (contactData.contacts && contactData.contacts.emailAddresses && contactData.contacts.emailAddresses.length > 0) {\n  const emails = contactData.contacts.emailAddresses;\n  const targetEmails = toGoogleFormat[\"0\"][\"person\"][\"emailAddresses\"];\n  emails.forEach((mailObj) => {\n    const foundObj = targetEmails.findIndex((emailObj) => {\n      return emailObj.value === mailObj.value;\n    })\n    if (foundObj <0) {\n      targetEmails.push({\n        \"value\": mailObj.value,\n        \"type\": mailObj.type || \"other\"\n      });\n    }\n  })\n}\n\nif (contactData.contacts && contactData.contacts.phoneNumbers && contactData.contacts.phoneNumbers.length > 0) {\n  const phones = contactData.contacts.phoneNumbers;\n  const targetPhones = toGoogleFormat[\"0\"][\"person\"][\"phoneNumbers\"];\n  phones.forEach((phoneObj) => {\n    const foundObj = targetPhones.findIndex((obj) => {\n      return obj.value === phoneObj.value;\n    })\n    if (foundObj <0) {\n      targetPhones.push({\n        \"value\": phoneObj.value,\n        \"type\": phoneObj.type || \"other\"\n      });\n    }\n  })\n}\n\nif (contactData.contacts && contactData.contacts.websites && contactData.contacts.websites.length > 0) {\n  const websites = contactData.contacts.websites;\n  const targetURLs = toGoogleFormat[\"0\"][\"person\"][\"urls\"];\n  websites.forEach((websiteObj) => {\n    const foundObj = targetURLs.findIndex((obj) => {\n      return obj.value === websiteObj.value;\n    })\n    if (foundObj <0) {\n      targetURLs.push({\n        \"value\": websiteObj.value,\n        \"type\": websiteObj.type || \"other\"\n      });\n    }\n  })\n}\n\nif (contactData.addresses && contactData.addresses.length > 0) {\n  const targetAddresses = toGoogleFormat[\"0\"][\"person\"][\"addresses\"];\n  contactData.addresses.forEach((addrObj) => {\n    const mapped = {\n      \"streetAddress\": addrObj.street,\n      \"city\": addrObj.city,\n      \"region\": addrObj.state,\n      \"postalCode\": addrObj.zipCode,\n      \"country\": addrObj.country,\n      \"type\": addrObj.label || \"other\"\n    };\n    Object.keys(mapped).forEach((k) => {\n      if (mapped[k] === null || mapped[k] === undefined || mapped[k] === \"\") delete mapped[k];\n    });\n    const foundObj = targetAddresses.findIndex((obj) => {\n      return (obj.streetAddress || \"\") === (mapped.streetAddress || \"\")\n          && (obj.city || \"\") === (mapped.city || \"\")\n          && (obj.postalCode || \"\") === (mapped.postalCode || \"\");\n    })\n    if (foundObj <0) {\n      targetAddresses.push(mapped);\n    }\n  })\n}\n\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"names\", \"0\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"names\", \"0\", \"displayNameLastFirst\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"names\", \"0\", \"unstructuredName\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"nicknames\", \"0\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"photos\", \"0\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"birthdays\", \"0\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"biographies\", \"0\", \"metadata\"])\nremoveIfDefined(toGoogleFormat, [\"0\", \"person\", \"organizations\", \"0\", \"metadata\"])\n\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"names\"])\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"nicknames\"])\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"photos\"])\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"emailAddresses\"])\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"addresses\"])\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"organizations\"])\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"memberships\"])\n\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"givenName\"]);\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"middleName\"]);\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"familyName\"]);\nremoveLastFieldIfEmptyInArray(toGoogleFormat, [\"0\", \"person\", \"names\",\"0\",\"displayName\"]);\n\nconst personPayload = toGoogleFormat[\"0\"][\"person\"];\n\nreturn {\n  json: {\n    ...personPayload\n  }\n};\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -204,6 +204,15 @@
                 "operation": "notEmpty",
                 "singleValue": true
               }
+            },
+            {
+              "id": "cond-avatar-changed",
+              "leftValue": "={{ $('Transform to Google Contact').item.json.avatar.avatartHash }}",
+              "rightValue": "={{ $('Get Local SHA256').item.json.avatar_hash || '' }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
             }
           ],
           "combinator": "and"
@@ -275,7 +284,9 @@
             "monica_profile_url": "={{ $('Generate Unique Email').item.json.profile_url }}",
             "monica_email_id": "={{ $('Generate Unique Email').item.json.unique_email }}",
             "google_id": "={{ $('Add Google Intel result').item.json.resourceName }}",
-            "sha256": "={{ $('Generate SHA256').item.json._sha256 }}"
+            "sha256": "={{ $('Generate SHA256').item.json._sha256 }}",
+            "etag": "={{ $('Add Google Intel result').item.json.etag }}",
+            "avatar_hash": "={{ $('Transform to Google Contact').item.json.avatar.avatartHash || '' }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -297,6 +308,16 @@
             {
               "id": "sha256",
               "displayName": "sha256",
+              "type": "string"
+            },
+            {
+              "id": "etag",
+              "displayName": "etag",
+              "type": "string"
+            },
+            {
+              "id": "avatar_hash",
+              "displayName": "avatar_hash",
               "type": "string"
             }
           ]
@@ -514,20 +535,6 @@
     },
     {
       "parameters": {
-        "amount": 2
-      },
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.1,
-      "position": [
-        9088,
-        3904
-      ],
-      "id": "6b86600c-9c4a-4bcf-9cd9-366ce386ff24",
-      "name": "Wait",
-      "webhookId": "d02faf5d-68ea-4f04-9bdf-a40658c13ef5"
-    },
-    {
-      "parameters": {
         "jsCode": "\nconst retObject = {\n  \"googleUuid\": $('Transform to Google Contact').item.json.googleUuid,\n  \"query\": [ $('Transform to Google Contact').item.json.names.fullName ]\n}\n\nreturn retObject"
       },
       "type": "n8n-nodes-base.code",
@@ -574,18 +581,6 @@
       "waitBetweenTries": 10000
     },
     {
-      "parameters": {},
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.1,
-      "position": [
-        11200,
-        3904
-      ],
-      "id": "5234b835-faf6-4e27-a894-e55f3b753c61",
-      "name": "Wait2",
-      "webhookId": "2cbed4e6-f3b4-4f88-b0b6-3eb86d3945e5"
-    },
-    {
       "parameters": {
         "jsCode": "console.log(`Profile URL ${$input.first().json.monica_profile_url}`);\nconsole.log(`Google UUID ${$input.first().json.monica_email_id}`);\nconsole.log(`Resource ${$input.first().json.google_id}`);\nconsole.log(`ETAG ${$input.first().json.etag}`);\n\nconst retValue = {\n  json: {}\n};\nretValue.json.profileURL = $input.first().json.monica_profile_url;\nretValue.json.googleUuid = $input.first().json.monica_email_id;\nretValue.json.resourceName = $input.first().json.google_id;\nretValue.json.etag = $input.first().json.etag;\n\nreturn retValue;\n"
       },
@@ -621,8 +616,7 @@
           "value": {
             "monica_profile_url": "={{ $('Generate Unique Email').item.json.profile_url }}",
             "monica_email_id": "={{ $('Generate Unique Email').item.json.unique_email }}",
-            "google_id": "={{ $json.resourceName }}",
-            "etag": "={{ $json.etag }}"
+            "google_id": "={{ $json.resourceName }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -639,16 +633,6 @@
             {
               "id": "google_id",
               "displayName": "google_id",
-              "type": "string"
-            },
-            {
-              "id": "etag",
-              "displayName": "etag",
-              "type": "string"
-            },
-            {
-              "id": "sha256",
-              "displayName": "sha256",
               "type": "string"
             }
           ],
@@ -954,18 +938,6 @@
       ],
       "id": "9fc54367-c291-448d-9cd8-ea7fdf61cee1",
       "name": "Code in JavaScript6"
-    },
-    {
-      "parameters": {},
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.1,
-      "position": [
-        10240,
-        3664
-      ],
-      "id": "34d492cd-8f6c-41b6-aa2b-1759a51da0f2",
-      "name": "Wait1",
-      "webhookId": "8873148f-3429-477f-9638-082c949310ee"
     },
     {
       "parameters": {
@@ -1532,6 +1504,149 @@
       ],
       "id": "3fb3dc82-908f-4fa4-b302-0fa9672dcf83",
       "name": "Call '01C - Monica CRM to gmail - Iterate page'"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cond-has-google-id",
+              "leftValue": "={{ $('Get Local SHA256').item.json.google_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5700,
+        4400
+      ],
+      "id": "c1000000-0000-4000-8000-000000000001",
+      "name": "Já conhece o resourceName?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "asg-resource-name",
+              "name": "resourceName",
+              "value": "={{ $('Get Local SHA256').item.json.google_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5900,
+        4500
+      ],
+      "id": "c1000000-0000-4000-8000-000000000002",
+      "name": "Assign resourceName"
+    },
+    {
+      "parameters": {
+        "url": "=https://people.googleapis.com/v1/{{ $json.resourceName }}?personFields=residences,addresses,ageRanges,biographies,birthdays,calendarUrls,clientData,coverPhotos,emailAddresses,events,externalIds,genders,imClients,interests,locales,locations,memberships,metadata,miscKeywords,names,nicknames,occupations,organizations,phoneNumbers,photos,relations,sipAddresses,skills,urls,userDefined",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleContactsOAuth2Api",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        6100,
+        4500
+      ],
+      "id": "c1000000-0000-4000-8000-000000000003",
+      "name": "Get Google Contact by resourceName",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 10000,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FzcygrCphQ9jhrlS",
+          "name": "Monica API Token"
+        },
+        "googleContactsOAuth2Api": {
+          "id": "HsWykkthS1KYTcfr",
+          "name": "Google Contacts - antonini-conexia@eidoscode.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cond-people-get-ok",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        6300,
+        4500
+      ],
+      "id": "c1000000-0000-4000-8000-000000000004",
+      "name": "resourceName ainda vale?"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Normaliza as duas origens possiveis num unico formato { person }, para o merge\n// nao precisar saber se o contato veio do people.get ou do searchContacts.\nconst item = $input.item.json;\nlet person = null;\n\nif (item.results !== undefined) {\n  // searchContacts e busca fuzzy: so aceita o resultado que carrega o e-mail interno,\n  // senao daria PATCH na pessoa errada.\n  const googleUuid = $('Transform to Google Contact').item.json.googleUuid;\n  const hit = (item.results || []).find((r) => {\n    const p = (r || {}).person || {};\n    return Array.isArray(p.emailAddresses) && p.emailAddresses.some((e) => e.value === googleUuid);\n  });\n  person = hit ? hit.person : null;\n} else if (item.body && item.body.resourceName) {\n  person = item.body;\n}\n\nif (!person) {\n  throw new Error('Nao foi possivel resolver o contato no Google');\n}\n\nreturn { json: { person: person } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6700,
+        4300
+      ],
+      "id": "c1000000-0000-4000-8000-000000000005",
+      "name": "Resolve Google Person",
+      "onError": "continueErrorOutput"
     }
   ],
   "pinData": {},
@@ -1742,7 +1857,7 @@
       "main": [
         [
           {
-            "node": "Add Google Intel result",
+            "node": "Resolve Google Person",
             "type": "main",
             "index": 0
           }
@@ -1807,7 +1922,7 @@
       "main": [
         [
           {
-            "node": "Get Google Contact by Monica ID (generated email)",
+            "node": "Já conhece o resourceName?",
             "type": "main",
             "index": 0
           }
@@ -1993,18 +2108,7 @@
       "main": [
         [
           {
-            "node": "Wait",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Wait": {
-      "main": [
-        [
-          {
-            "node": "Get Google Contact by Monica ID (generated email)",
+            "node": "Get Google Contact by resourceName",
             "type": "main",
             "index": 0
           }
@@ -2015,7 +2119,7 @@
       "main": [
         [
           {
-            "node": "Wait1",
+            "node": "Get Google Contact by resourceName",
             "type": "main",
             "index": 0
           }
@@ -2062,17 +2166,6 @@
         ]
       ]
     },
-    "Wait1": {
-      "main": [
-        [
-          {
-            "node": "Get Google Contact by Monica ID (generated email)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Subtask - Prepare to find by full name1": {
       "main": [
         [
@@ -2099,18 +2192,7 @@
       "main": [
         [
           {
-            "node": "Wait2",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Wait2": {
-      "main": [
-        [
-          {
-            "node": "Get Google Contact by Monica ID (generated email)",
+            "node": "Get Google Contact by resourceName",
             "type": "main",
             "index": 0
           }
@@ -2218,6 +2300,89 @@
         [
           {
             "node": "Code in JavaScript5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Já conhece o resourceName?": {
+      "main": [
+        [
+          {
+            "node": "Assign resourceName",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Google Contact by Monica ID (generated email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign resourceName": {
+      "main": [
+        [
+          {
+            "node": "Get Google Contact by resourceName",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Google Contact by resourceName": {
+      "main": [
+        [
+          {
+            "node": "resourceName ainda vale?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Process contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "resourceName ainda vale?": {
+      "main": [
+        [
+          {
+            "node": "Resolve Google Person",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Google Contact by Monica ID (generated email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Google Person": {
+      "main": [
+        [
+          {
+            "node": "Add Google Intel result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Process contact",
             "type": "main",
             "index": 0
           }
