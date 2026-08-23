@@ -10,10 +10,10 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        8912,
-        4448
+        32848,
+        11520
       ],
-      "id": "8bb06843-2eee-47c8-a5ae-32af122822be",
+      "id": "f6401de8-4c12-492f-9a3e-dea2dc4927ff",
       "name": "Send a text message",
       "webhookId": "409763bd-a0bc-42c7-869e-80368a818cef",
       "credentials": {
@@ -32,26 +32,26 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        7200,
-        4144
+        31728,
+        11520
       ],
-      "id": "27a66733-92dd-4102-8295-b2d8ee06704e",
+      "id": "fef3cdd0-ef37-4b4e-96a3-1a25fb699797",
       "name": "Add Google Intel result",
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
+        "type": "SHA256",
         "value": "={{ $json._canonical_string }}",
-        "dataPropertyName": "_sha256",
-        "type": "SHA256"
+        "dataPropertyName": "_sha256"
       },
-      "id": "7f2afd22-390f-419d-9192-15d00b8a9f08",
+      "id": "4b450020-e486-494c-a961-61be04bc4468",
       "name": "Generate SHA256",
       "type": "n8n-nodes-base.crypto",
       "typeVersion": 1,
       "position": [
-        7424,
-        4144
+        27472,
+        11536
       ]
     },
     {
@@ -72,14 +72,14 @@
           ]
         }
       },
-      "id": "7e57ab63-5c59-426c-ade5-c6c367bbe64b",
+      "id": "486d2d6e-da44-4409-b6f7-e58a69ebe26d",
       "name": "Get Local SHA256",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "alwaysOutputData": true,
       "position": [
-        7648,
-        4144
+        25232,
+        11504
       ]
     },
     {
@@ -107,13 +107,13 @@
         },
         "options": {}
       },
-      "id": "72b59179-45ce-4a23-8c1c-969db3565969",
+      "id": "b53de360-4cbe-411e-98bc-4fbeb7319a85",
       "name": "Check if SHA256 Changed",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        7872,
-        4144
+        27696,
+        11536
       ]
     },
     {
@@ -121,13 +121,13 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const timeZone = 'America/Sao_Paulo';\nconst options = {\n  year: 'numeric', month: 'numeric', day: 'numeric',\n  hour: 'numeric', minute: 'numeric', second: 'numeric',\n  timeZone: timeZone, timeZoneName: 'short'\n};\n\nconst payload = JSON.parse(JSON.stringify($('Add Google Intel result').item.json));\n\n// Remover apenas variaveis auxiliares do workflow, mantendo etag e resourceName para a API do Google\ndelete payload._canonical_string;\ndelete payload._sha256;\ndelete payload.sha256;\ndelete payload.monica_profile_url;\ndelete payload.monica_email_id;\ndelete payload.google_id;\ndelete payload.id;\n\nif (!payload.biographies) {\n    payload.biographies = [{ value: \"\" }];\n} else if (!payload.biographies[0]) {\n    payload.biographies[0] = { value: \"\" };\n}\nif (!payload.biographies[0].value) payload.biographies[0].value = \"\";\npayload.biographies[0].value += `\\n\\n[CRM - Sincronizado em ${new Date().toLocaleString(\"pt-BR\",options)} com Conexia]`;\n\nreturn { json: payload };"
       },
-      "id": "6bbd6cac-c52f-426c-b69b-d6f468b97412",
+      "id": "4562e613-fda4-4a88-8cc3-e7c4f29226a4",
       "name": "Add Timestamp to Description",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        8128,
-        4032
+        31952,
+        11520
       ]
     },
     {
@@ -136,13 +136,13 @@
         "text": "=ℹ️ *Contato não atualizado no Google*\n\nO contato *{{ $('Process contact').item.json.complete_name }}* possui dados idênticos ao banco local.\nSHA256: `{{ $('Generate SHA256').item.json._sha256 }}`\n\nAtualização ignorada.",
         "additionalFields": {}
       },
-      "id": "c4ad3f32-5ad1-494b-8e72-68a74a8ebb2b",
+      "id": "f4bdabc1-ac60-4ae8-bcb0-7f8dd23daa7e",
       "name": "No Changes (Telegram)",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        8128,
-        4272
+        27920,
+        11504
       ],
       "webhookId": "bbc4f830-aee2-462b-9cde-e07e6103db8a",
       "credentials": {
@@ -150,7 +150,8 @@
           "id": "K5EpjYz6dMQslIdf",
           "name": "Telegram Clawdbot"
         }
-      }
+      },
+      "disabled": true
     },
     {
       "parameters": {
@@ -166,13 +167,14 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        8368,
-        4032
+        32176,
+        11520
       ],
-      "id": "77dcc3df-441d-4d30-aefe-7b65b1669ebb",
+      "id": "a28aa4d9-c7b0-422e-8acc-b189fc776752",
       "name": "Update Google Contact",
       "retryOnFail": true,
       "waitBetweenTries": 10000,
+      "maxTries": 5,
       "credentials": {
         "httpHeaderAuth": {
           "id": "FzcygrCphQ9jhrlS",
@@ -182,8 +184,7 @@
           "id": "HsWykkthS1KYTcfr",
           "name": "Google Contacts - antonini-conexia@eidoscode.com"
         }
-      },
-      "maxTries": 5
+      }
     },
     {
       "parameters": {
@@ -213,10 +214,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        8672,
-        4032
+        32400,
+        11520
       ],
-      "id": "590a4e1b-a9e9-4c99-8af3-0a5366136d8e",
+      "id": "d463c109-1420-42d6-bbaf-ff72ca51432b",
       "name": "Has Photo?"
     },
     {
@@ -233,11 +234,14 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        8976,
-        4032
+        32624,
+        11456
       ],
-      "id": "35f95fa2-ff5f-4f52-9af8-4aaf664ca206",
+      "id": "0785fbba-86c6-4a8a-8917-3a101078acdb",
       "name": "Update Photo on Google Contact",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 10000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "FzcygrCphQ9jhrlS",
@@ -247,10 +251,7 @@
           "id": "HsWykkthS1KYTcfr",
           "name": "Google Contacts - antonini-conexia@eidoscode.com"
         }
-      },
-      "retryOnFail": true,
-      "maxTries": 5,
-      "waitBetweenTries": 10000
+      }
     },
     {
       "parameters": {
@@ -315,13 +316,13 @@
         },
         "options": {}
       },
-      "id": "953955bd-36f4-4131-8b28-f1cc2a3607e2",
+      "id": "f09bd153-d047-488c-bd3b-221b653e2180",
       "name": "Upsert Updated Contact",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        9264,
-        4032
+        33072,
+        11888
       ]
     },
     {
@@ -334,11 +335,14 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        6272,
-        4096
+        28144,
+        11600
       ],
-      "id": "d7620fb5-4afd-47a0-8f61-341b176a0e77",
+      "id": "51fdc7f1-8dd6-468c-b696-7bbcebc45103",
       "name": "Get Google Contact by Monica ID (generated email)",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 10000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "FzcygrCphQ9jhrlS",
@@ -349,9 +353,6 @@
           "name": "Google Contacts - antonini-conexia@eidoscode.com"
         }
       },
-      "retryOnFail": true,
-      "maxTries": 5,
-      "waitBetweenTries": 10000,
       "onError": "continueErrorOutput"
     },
     {
@@ -402,10 +403,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        6688,
-        4080
+        28368,
+        11504
       ],
-      "id": "6eebbca1-1e5c-4db7-b2d1-7214f64a6644",
+      "id": "0b1cd68c-8988-44d4-85a8-63c3d7cd39f0",
       "name": "If",
       "alwaysOutputData": false,
       "onError": "continueErrorOutput"
@@ -418,10 +419,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6032,
-        4048
+        27248,
+        11536
       ],
-      "id": "0db8f455-d8d7-4030-b227-494c773b898e",
+      "id": "65388d54-0bb5-40bd-a947-9eb649f2374c",
       "name": "Transform to Google Contact"
     },
     {
@@ -432,10 +433,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5808,
-        4016
+        27024,
+        11536
       ],
-      "id": "6d84611f-8dcc-4a8a-8e07-13e6da774f0d",
+      "id": "d9f7c117-9ee0-4906-b468-e50035b3165b",
       "name": "Merge Data"
     },
     {
@@ -475,10 +476,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        4880,
-        4000
+        26128,
+        11536
       ],
-      "id": "0b638764-743f-4aac-8287-0c13e1c7293a",
+      "id": "9fa6cec6-3b14-4213-ba4e-5b8c130b2e4b",
       "name": "Avatar mudou?",
       "alwaysOutputData": true
     },
@@ -505,20 +506,20 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        4688,
-        3904
+        25904,
+        11536
       ],
-      "id": "a5205c56-3c2e-4242-82d9-69ead7267f99",
+      "id": "d6c9253e-e4a8-4138-ba11-28f63d4ebb5f",
       "name": "Retrieve contact pets",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 10000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "FzcygrCphQ9jhrlS",
           "name": "Monica API Token"
         }
       },
-      "retryOnFail": true,
-      "maxTries": 5,
-      "waitBetweenTries": 10000,
       "onError": "continueErrorOutput"
     },
     {
@@ -528,10 +529,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        8800,
-        3904
+        30832,
+        11648
       ],
-      "id": "b2a49f14-c767-4a62-a297-3adf9eccd26f",
+      "id": "1f764ca1-fde8-4493-b2f9-dbfc8f0b87d0",
       "name": "Code in JavaScript3"
     },
     {
@@ -541,10 +542,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        10000,
-        3904
+        30160,
+        11456
       ],
-      "id": "ce3b6ba6-a771-4ad3-9db5-1b0a7444d120",
+      "id": "9e7ef467-7fea-45cd-bcc7-7d0c092de298",
       "name": "Subtask - Prepare to find by full name1"
     },
     {
@@ -566,20 +567,20 @@
       "type": "n8n-nodes-base.googleContacts",
       "typeVersion": 1,
       "position": [
-        10352,
-        3904
+        30384,
+        11456
       ],
-      "id": "bedfe93a-5a73-444b-8b5d-5e4a5f3a6766",
+      "id": "fda580f5-8fca-4a0d-8885-ca1205f89cf6",
       "name": "Create a blank contact",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 10000,
       "credentials": {
         "googleContactsOAuth2Api": {
           "id": "HsWykkthS1KYTcfr",
           "name": "Google Contacts - antonini-conexia@eidoscode.com"
         }
-      },
-      "retryOnFail": true,
-      "maxTries": 5,
-      "waitBetweenTries": 10000
+      }
     },
     {
       "parameters": {
@@ -588,10 +589,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        10800,
-        3904
+        30832,
+        11456
       ],
-      "id": "8669e64b-81fa-429b-8c7e-3d42773b7f4e",
+      "id": "64a23994-15e5-44cc-8368-6234d0400154",
       "name": "Code in JavaScript7"
     },
     {
@@ -645,10 +646,10 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        10560,
-        3904
+        30608,
+        11456
       ],
-      "id": "b64dcf32-041e-4529-b1c5-f4e0033157eb",
+      "id": "ed893121-0032-470d-a183-93c6ca2a4d1c",
       "name": "Upsert row(s)"
     },
     {
@@ -683,22 +684,22 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        5136,
-        3856
+        26352,
+        11456
       ],
-      "id": "1ce1ea61-fe47-42e8-9ad2-4b04ea8b7f6d",
+      "id": "9e859634-1766-47cd-bb51-c683ca8c614c",
       "name": "Retrieve contact avatar",
       "alwaysOutputData": false,
       "executeOnce": false,
       "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 10000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "FzcygrCphQ9jhrlS",
           "name": "Monica API Token"
         }
       },
-      "maxTries": 5,
-      "waitBetweenTries": 10000,
       "onError": "continueErrorOutput"
     },
     {
@@ -711,10 +712,10 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1.1,
       "position": [
-        5360,
-        3856
+        26576,
+        11456
       ],
-      "id": "4cd0943a-555a-47e0-9f07-73a0745b6b41",
+      "id": "c4806622-d3fa-4cce-8cfb-4ff34b73bc68",
       "name": "Convert image to base64"
     },
     {
@@ -725,10 +726,10 @@
       "type": "n8n-nodes-base.crypto",
       "typeVersion": 1,
       "position": [
-        5568,
-        3856
+        26800,
+        11456
       ],
-      "id": "a0c7c9f4-2df8-4e53-8f72-2c2376533c4f",
+      "id": "4c0f0a57-569a-4364-a762-dee2550dbee8",
       "name": "Avatar hash"
     },
     {
@@ -754,20 +755,20 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        4512,
-        3840
+        25680,
+        11456
       ],
-      "id": "fb06ab5e-6057-4940-92de-81140d2cab81",
+      "id": "b369084a-549d-476b-9d97-648916cbbcef",
       "name": "Retrieve contact activities",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 10000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "FzcygrCphQ9jhrlS",
           "name": "Monica API Token"
         }
       },
-      "retryOnFail": true,
-      "maxTries": 5,
-      "waitBetweenTries": 10000,
       "onError": "continueErrorOutput"
     },
     {
@@ -793,10 +794,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        4048,
-        3728
+        25008,
+        11504
       ],
-      "id": "18c45906-2544-4607-8f9d-851a60b2cab1",
+      "id": "12d2fe85-e7ef-4029-9696-8bdc78b59e6a",
       "name": "Generate Unique Email"
     },
     {
@@ -806,10 +807,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        7152,
-        3680
+        28592,
+        11456
       ],
-      "id": "3cd978c0-1fa7-413d-a82b-8c501520bf67",
+      "id": "e4cdaf9a-8e53-4598-a5c8-2f7324010e50",
       "name": "Prepare to Subtask by e-mail",
       "onError": "continueErrorOutput"
     },
@@ -871,10 +872,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        9504,
-        3680
+        29936,
+        11360
       ],
-      "id": "362fae48-eb78-4584-bd47-a8d46772cd8e",
+      "id": "36a0e767-5b75-4327-82de-80e5c117c4c8",
       "name": "Found by full name?"
     },
     {
@@ -885,10 +886,10 @@
       "type": "n8n-nodes-base.crypto",
       "typeVersion": 1,
       "position": [
-        3840,
-        3664
+        24784,
+        11504
       ],
-      "id": "ac806dbd-7961-4617-a4de-5b267e33c29b",
+      "id": "61744e96-7cd4-4f14-93a6-0468541625c8",
       "name": "Generate Internal UUID"
     },
     {
@@ -898,10 +899,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        9856,
-        3664
+        30832,
+        11264
       ],
-      "id": "9fc54367-c291-448d-9cd8-ea7fdf61cee1",
+      "id": "a94f43f1-e74e-4557-8f12-91e8d3ca14b4",
       "name": "Code in JavaScript6"
     },
     {
@@ -913,10 +914,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        3632,
-        3584
+        24560,
+        11504
       ],
-      "id": "100a7a48-839d-4647-8594-17a2c160a900",
+      "id": "f1bb3cf5-b38b-4fb3-84e0-2785c24438d4",
       "name": "Create Profile URL"
     },
     {
@@ -926,10 +927,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        8816,
-        3584
+        29488,
+        11360
       ],
-      "id": "ed709348-954c-49a0-b69f-ec6a56674ab5",
+      "id": "1b385ca8-4ab0-4950-b8ec-27d8ee2e3f4b",
       "name": "Subtask - Prepare to find by full name"
     },
     {
@@ -955,10 +956,10 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.3,
       "position": [
-        9104,
-        3584
+        29712,
+        11360
       ],
-      "id": "58d5a074-e0f0-40f4-94f6-c31a02281d87",
+      "id": "b1300873-5a2b-4d52-ac79-cccb79474f94",
       "name": "Find contact by full Name"
     },
     {
@@ -978,10 +979,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2288,
-        3520
+        22544,
+        11504
       ],
-      "id": "8f4b3e44-7849-4c4e-9b97-83bec7618f5e",
+      "id": "a81ded5d-fb33-40e4-8863-e15f3ffef19a",
       "name": "Pagination"
     },
     {
@@ -1007,20 +1008,20 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        2880,
-        3520
+        22768,
+        12416
       ],
-      "id": "d0fc24a3-741f-4c3b-ae60-1401490599f7",
+      "id": "e62d85c6-ab1a-4cb4-a2b0-f1e9f9dba5d5",
       "name": "Get contacts paginated",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 10000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "FzcygrCphQ9jhrlS",
           "name": "Monica API Token"
         }
-      },
-      "retryOnFail": true,
-      "maxTries": 5,
-      "waitBetweenTries": 10000
+      }
     },
     {
       "parameters": {
@@ -1032,10 +1033,10 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        3440,
-        3520
+        24336,
+        12416
       ],
-      "id": "9db9bfee-01f8-48c4-860c-e80473d9f7f9",
+      "id": "1b9bdea3-40a8-4c53-a803-9675b49cf123",
       "name": "Process contact",
       "alwaysOutputData": false,
       "executeOnce": false
@@ -1047,10 +1048,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3168,
-        3520
+        22992,
+        12416
       ],
-      "id": "2d3b4b85-c613-4106-a369-594747e63560",
+      "id": "26edab2a-310c-4385-b969-0a95287645e6",
       "name": "Extract data1"
     },
     {
@@ -1081,10 +1082,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        7440,
-        3472
+        28816,
+        11456
       ],
-      "id": "1e2fd521-5708-48e6-ad6b-f4826714ea4e",
+      "id": "dc40238d-9db3-4884-9d1d-2581e1b88eac",
       "name": "If4"
     },
     {
@@ -1110,10 +1111,10 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.3,
       "position": [
-        7824,
-        3280
+        29040,
+        11600
       ],
-      "id": "8d19fe48-8569-4d8c-b26b-f3449177b2f5",
+      "id": "c0fa73b8-6f44-4ad3-8a6b-efbb22c5b3ae",
       "name": "Find contact by other emails"
     },
     {
@@ -1184,10 +1185,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        8176,
-        3280
+        29264,
+        11600
       ],
-      "id": "f8ade75c-62a3-4583-b88b-17ae300770fb",
+      "id": "2bdd614e-1b19-4775-b7ab-008b49485f30",
       "name": "Found by alternative email?"
     },
     {
@@ -1202,10 +1203,10 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        6016,
-        2848
+        25456,
+        11312
       ],
-      "id": "8be814d2-d3eb-4fb2-abeb-f98e84603c35",
+      "id": "577cd391-d7ef-4258-a7b1-5aed71825f2b",
       "name": "Send a text message4",
       "webhookId": "ad0cd930-5def-4dc1-bfe8-9c2939d8a7ff",
       "credentials": {
@@ -1222,10 +1223,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5616,
-        2784
+        25232,
+        11312
       ],
-      "id": "7af12caf-6495-4a26-a603-38f548932908",
+      "id": "003ea9a1-8c73-453b-9138-1b7a47518a0b",
       "name": "Code in JavaScript2"
     },
     {
@@ -1235,10 +1236,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4736,
-        2768
+        24560,
+        11120
       ],
-      "id": "bfd410ff-78e8-4a84-956e-38b5b37638e4",
+      "id": "ba8cc95e-17ca-493c-8c4b-589dfd994576",
       "name": "Code in JavaScript1"
     },
     {
@@ -1250,10 +1251,10 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        5408,
-        2768
+        25008,
+        11312
       ],
-      "id": "15419e14-1a76-4df0-98cc-6e92e3f23332",
+      "id": "c4437de4-f360-428c-8de1-0741c531bc37",
       "name": "Send a text message5",
       "webhookId": "1e1643a8-b7df-48bc-8bcb-7df1e862862f",
       "credentials": {
@@ -1302,10 +1303,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        4944,
-        2768
+        24784,
+        11120
       ],
-      "id": "3a634274-9694-4689-aeb5-21ec06cbebde",
+      "id": "ae3d073e-4729-4aea-9def-f4ff603c9d8e",
       "name": "If5"
     },
     {
@@ -1325,10 +1326,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        5360,
-        2512
+        25008,
+        11024
       ],
-      "id": "633e5d1f-7d15-4bfc-a481-ace7686d3b93",
+      "id": "d33adb8d-1218-4a23-92e1-7ba6dd7eee7d",
       "name": "Assign next page"
     },
     {
@@ -1342,13 +1343,13 @@
           ]
         }
       },
-      "id": "f2f104be-0028-4416-a7e2-2e423f5fd48b",
+      "id": "0917d62d-bd01-4bbf-b262-255248c9c1f0",
       "typeVersion": 1.1,
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "position": [
-        2000,
-        3520
+        22320,
+        11600
       ]
     },
     {
@@ -1363,10 +1364,10 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2672,
-        3296
+        22768,
+        11408
       ],
-      "id": "1a16ae2a-a4f8-4689-90b1-da5d1dcc2996",
+      "id": "2dca030a-57c3-4af2-ae1a-094e53ff9958",
       "name": "Send a text message6",
       "webhookId": "1e1643a8-b7df-48bc-8bcb-7df1e862862f",
       "credentials": {
@@ -1384,10 +1385,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5632,
-        2512
+        25232,
+        11024
       ],
-      "id": "633a27af-711c-4a8a-bb89-79790f9cde79",
+      "id": "fbcfdc79-5857-4f6f-a8db-be1d463a4495",
       "name": "Code in JavaScript"
     },
     {
@@ -1402,10 +1403,10 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        6032,
-        2320
+        25456,
+        10928
       ],
-      "id": "8998ad85-ee99-46b3-aa2e-805dc369fa55",
+      "id": "72f8504f-583c-47d1-a0b0-e2596c8d22e5",
       "name": "Send a text message7",
       "webhookId": "ad0cd930-5def-4dc1-bfe8-9c2939d8a7ff",
       "credentials": {
@@ -1422,10 +1423,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2000,
-        3344
+        22320,
+        11408
       ],
-      "id": "34f3289e-248c-4080-adc6-f3c13b24f7df",
+      "id": "1fe583f0-b397-4d0b-98c7-34f2fd1c219d",
       "name": "Code in JavaScript5"
     },
     {
@@ -1433,10 +1434,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        1712,
-        3344
+        22096,
+        11408
       ],
-      "id": "2afc45ba-9428-4dc9-8eb6-3080f8308555",
+      "id": "36484bc6-a773-489d-b5d0-036f66154add",
       "name": "When clicking ‘Execute workflow’"
     },
     {
@@ -1464,10 +1465,10 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.3,
       "position": [
-        6032,
-        2576
+        25456,
+        11120
       ],
-      "id": "3fb3dc82-908f-4fa4-b302-0fa9672dcf83",
+      "id": "79e6720e-f055-4b4f-af4d-ddaa437cd376",
       "name": "Call '01C - Monica CRM to gmail - Iterate page'"
     },
     {
@@ -1498,10 +1499,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        5700,
-        4400
+        27920,
+        11696
       ],
-      "id": "c1000000-0000-4000-8000-000000000001",
+      "id": "e3494e33-7a76-4639-9976-58fbe47dc8bd",
       "name": "Já conhece o resourceName?"
     },
     {
@@ -1521,10 +1522,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        5900,
-        4500
+        30832,
+        12064
       ],
-      "id": "c1000000-0000-4000-8000-000000000002",
+      "id": "b7f231e7-1dd5-4513-acf7-6cd545f0e192",
       "name": "Assign resourceName"
     },
     {
@@ -1544,15 +1545,14 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        6100,
-        4500
+        31056,
+        11456
       ],
-      "id": "c1000000-0000-4000-8000-000000000003",
+      "id": "fa66303d-3d90-4a5f-b738-43034bba1327",
       "name": "Get Google Contact by resourceName",
       "retryOnFail": true,
       "maxTries": 5,
       "waitBetweenTries": 10000,
-      "onError": "continueErrorOutput",
       "credentials": {
         "httpHeaderAuth": {
           "id": "FzcygrCphQ9jhrlS",
@@ -1562,7 +1562,8 @@
           "id": "HsWykkthS1KYTcfr",
           "name": "Google Contacts - antonini-conexia@eidoscode.com"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -1592,10 +1593,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        6300,
-        4500
+        31280,
+        11456
       ],
-      "id": "c1000000-0000-4000-8000-000000000004",
+      "id": "18c2f63d-a77e-4c68-9b62-6e4acdd504de",
       "name": "resourceName ainda vale?"
     },
     {
@@ -1606,10 +1607,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6700,
-        4300
+        31504,
+        11520
       ],
-      "id": "c1000000-0000-4000-8000-000000000005",
+      "id": "78dbe671-2abb-4d2d-b779-6bff03aac95c",
       "name": "Resolve Google Person",
       "onError": "continueErrorOutput"
     },
@@ -1623,10 +1624,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        3168,
-        3300
+        23216,
+        12416
       ],
-      "id": "c2000000-0000-4000-8000-000000000001",
+      "id": "b2af1f1a-b3d1-4b0f-9351-0a5a00cd811d",
       "name": "List Google contact groups",
       "executeOnce": true,
       "retryOnFail": true,
@@ -1650,10 +1651,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3168,
-        3140
+        23440,
+        12416
       ],
-      "id": "c2000000-0000-4000-8000-000000000002",
+      "id": "3c8cb3f2-8af4-430e-9aaf-f0c0b224bbd7",
       "name": "Tags sem grupo na página"
     },
     {
@@ -1684,10 +1685,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        3168,
-        2980
+        23664,
+        12416
       ],
-      "id": "c2000000-0000-4000-8000-000000000003",
+      "id": "d875ebe0-d87a-4c52-96fe-249d75b00c67",
       "name": "Precisa criar grupo?"
     },
     {
@@ -1711,10 +1712,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        3450,
-        2900
+        23888,
+        12272
       ],
-      "id": "c2000000-0000-4000-8000-000000000004",
+      "id": "aaf4a14b-7cf9-4571-8a50-a4fe13a267f5",
       "name": "Create contact group",
       "retryOnFail": true,
       "maxTries": 3,
@@ -1737,10 +1738,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3450,
-        3140
+        24112,
+        12416
       ],
-      "id": "c2000000-0000-4000-8000-000000000005",
+      "id": "3a420529-e298-42a8-9f05-2dd83e3f6d98",
       "name": "Mapa de grupos"
     },
     {
@@ -1771,10 +1772,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        4272,
-        3776
+        25456,
+        11504
       ],
-      "id": "c3000000-0000-4000-8000-000000000001",
+      "id": "b446b8fc-d62c-4551-8a38-12c84b30fc27",
       "name": "Tem atividades?"
     }
   ],
@@ -2615,7 +2616,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "86eed4de-e58f-4f51-bdde-5eb39d8abbc1",
+  "versionId": "87df3222-abbc-4ae1-bc61-8cdca691dd0c",
   "meta": {
     "instanceId": "2656761a17336298bb25a927dc5bb34a98477d89c4d2c485fdbe9be784766c41"
   },
